@@ -41,7 +41,7 @@ placeholder clinic settings. **Change the password and every placeholder value b
 ```bash
 cd server
 cp .env.example .env      # set DB_PASSWORD, JWT_SECRET, SMTP_*, ADMIN_EMAIL, MAIL_FROM
-npm install
+npm ci                    # or npm install when adding a dependency
 npm run dev               # http://127.0.0.1:5050  (API_PORT, not PORT)
 ```
 
@@ -54,10 +54,10 @@ npm run dev               # http://127.0.0.1:5050  (API_PORT, not PORT)
 
 ```bash
 # from the project root
-npm install
+npm ci                    # or npm install when adding a dependency
 npm run dev               # http://127.0.0.1:5173
 npm run build             # production build -> ./dist
-node server/index.js      # serves dist + /api on http://127.0.0.1:5050
+node server/index.js      # serves dist + /api on http://127.0.0.1:5050; reads server/.env
 ```
 
 The Express process reads `dist/index.html` once at startup, so restart it after every
