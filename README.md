@@ -60,6 +60,9 @@ npm run build             # production build -> ./dist
 node server/index.js      # serves dist + /api on http://127.0.0.1:5050
 ```
 
+The Express process reads `dist/index.html` once at startup, so restart it after every
+`npm run build`; otherwise it keeps serving the previous asset hashes.
+
 In development Vite proxies `/api` and `/uploads` to `127.0.0.1:5050` (`vite.config.js`), so the
 client never needs a hard-coded API host. In production the same relative URLs are served by
 Express. `VITE_API_URL` / `VITE_MEDIA_URL` exist only for a split-host setup.
@@ -147,4 +150,5 @@ cannot keep a disk are a poor fit because uploads live in `server/uploads`.
 - `npm run cleanup:uploads` (in `server/`) deletes files in `uploads/` that no database row
   references and that are older than `UPLOAD_MAX_AGE_HOURS` (default 24). Add `--dry-run` to
   preview. Run it from cron weekly.
-- No git history is included; initialise a repository before making changes.
+- The repository starts with one initial commit. `dist/`, `.env` files and uploaded images are
+  git-ignored; keep them that way and branch per change.
