@@ -120,6 +120,9 @@ cannot keep a disk are a poor fit because uploads live in `server/uploads`.
      listen 443 ssl;
      server_name your-domain.example;
      client_max_body_size 8m;
+     gzip on;
+     gzip_min_length 1024;
+     gzip_types text/css application/javascript application/json image/svg+xml application/xml text/plain;
      location / {
        proxy_pass http://127.0.0.1:5050;
        proxy_set_header Host $host;
@@ -131,6 +134,9 @@ cannot keep a disk are a poor fit because uploads live in `server/uploads`.
 
 7. Back up the database **and** `server/uploads` (proof screenshots and product images).
 8. `GET /robots.txt` and `GET /sitemap.xml` are generated from `SITE_URL` and the live catalogue.
+9. Express sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
+   `Permissions-Policy` on every response, plus HSTS when the request arrives over HTTPS.
+   Compression is done by the nginx `gzip` block above.
 
 ## 7. Before launch (client-supplied)
 
