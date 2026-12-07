@@ -1,0 +1,63 @@
+/* Hear Connect design tokens — the only source of colour values in the project.
+   Palette is derived from the Hear Connect logo: a deep clinical blue for the
+   ear outline and a warm orange for the speech mark, both softened for screen. */
+:root {
+  /* Core surfaces */
+  --ink-900: #0c1b26;       /* headings, dark bands, deep logo-blue ink */
+  --ink-800: #13232f;
+  --ink-700: #293845;
+  --ink: #26323c;           /* body copy */
+  --muted: #5c6b78;         /* secondary copy */
+  --line: #e2e8ec;          /* hairlines, inputs */
+  --line-strong: #c9d4db;
+  --canvas: #f5f8f9;        /* page background */
+  --canvas-tint: #edf3f6;   /* media wells and quiet fills */
+  --surface: #ffffff;
+
+  /* Brand — the logo's blue and orange, tuned for UI contrast */
+  --logo-blue: #1a6398;
+  --logo-orange: #ef8a18;
+  --brand: #1a6398;         /* links, primary actions, selected states, focus */
+  --brand-dark: #0f4a71;
+  --brand-soft: #eff7fb;
+  --brand-line: #d5e8f3;
+
+  /* Warm signal (ratings, offers, low stock) */
+  --amber: #ef8a18;
+  --amber-ink: #9a5306;
+  --amber-soft: #fff6e8;
+
+  /* Status */
+  --success: #0e9f6e;
+  --success-soft: #e8f7f1;
+  --danger: #d92d20;
+  --danger-soft: #fef3f2;
+  --warning: #ef8a18;
+
+  /* Shape and depth */
+  --radius: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-1: 0 1px 2px rgba(12, 27, 38, 0.04);
+  --shadow-2: 0 1px 2px rgba(12, 27, 38, 0.04), 0 12px 32px -16px rgba(12, 27, 38, 0.18);
+  --shadow: var(--shadow-2);
+
+  /* Layout */
+  --container: 1280px;
+  --header-h: 76px;
+
+  /* Backwards-compatible aliases used by admin, Tailwind and older pieces. */
+  --navy-900: var(--ink-900);
+  --blue-600: var(--brand);
+  --blue-700: var(--brand-dark);
+  --blue-100: var(--brand-line);
+  --blue-50: var(--brand-soft);
+  --orange-500: var(--logo-orange);
+  --orange-600: var(--amber-ink);
+  --orange-50: var(--amber-soft);
+  --border: var(--line);
+  --bg: var(--canvas);
+  --white: var(--surface);
+}
