@@ -1,0 +1,796 @@
+@media (max-width: 1180px) {
+  .header__search {
+    width: 190px;
+  }
+
+  .header__phone {
+    display: none;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .footer__top {
+    grid-template-columns: 1.4fr repeat(2, 1fr);
+    row-gap: 36px;
+  }
+
+  .footer__visit {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 1080px) {
+  .header__nav,
+  .header__search,
+  .header__actions {
+    display: none;
+  }
+
+  .header__menu-button {
+    display: grid;
+    order: 3;
+  }
+
+  .header__cart--mobile {
+    display: grid;
+    order: 2;
+  }
+
+  .header__cart--mobile .header__cart-count {
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+
+  .header__inner {
+    gap: 16px;
+  }
+
+  /* On mobile screens the bar is a single merged pill: logo on the left, cart and menu on the right. */
+  .header__pill--nav {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+  }
+
+  .header__pill--nav .brand {
+    order: 1;
+    margin-right: auto;
+    padding: 0 8px 0 10px;
+  }
+
+  .brand__text {
+    display: none;
+  }
+
+  .home-hero__copy {
+    max-width: 300px;
+  }
+
+  .home-hero__display {
+    font-size: clamp(4.5rem, 15vw, 11.5rem);
+  }
+
+  .trust-strip__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .trust-strip__item:nth-child(2) {
+    border-right: 0;
+  }
+
+  .trust-strip__item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .collection-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .split-promo,
+  .clinic-band {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  /* Stacked, the band's columns are divided by a rule, not a card. */
+  .clinic-card {
+    padding-left: 0;
+    padding-top: 26px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .clinic-band__panel {
+    padding-right: 0;
+    padding-bottom: 26px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .flagship {
+    grid-template-columns: 0.8fr 1fr;
+    gap: 36px;
+  }
+
+  .story {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+
+  .clinic-values {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cart-layout,
+  .checkout-grid,
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .announcement p span:nth-child(3) {
+    display: none;
+  }
+
+  .section {
+    padding-block: 64px;
+  }
+
+  .section--tight {
+    padding-block: 44px;
+  }
+
+  .home-hero__inner {
+    min-height: calc(100svh - 76px);
+    padding-block: 0 34px;
+  }
+
+  .home-hero__display {
+    top: 38%;
+    left: 50%;
+    font-size: clamp(3.6rem, 17vw, 8.4rem);
+  }
+
+  .home-hero__glow {
+    top: 40%;
+    left: 52%;
+    width: 140vw;
+  }
+
+
+  .home-hero__product {
+    top: 42px;
+    bottom: auto;
+    left: 52%;
+    height: min(62%, 420px);
+    transform: translateX(-50%) rotate(-7deg);
+  }
+
+  .home-hero__copy {
+    max-width: 100%;
+  }
+
+  .home-hero__copy > p {
+    max-width: 26ch;
+  }
+
+  .home-hero__feature {
+    display: none;
+  }
+
+  .home-hero + .trust-strip {
+    padding-top: 0;
+  }
+
+  .reviews {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .product-detail {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .gallery {
+    position: static;
+  }
+
+  .site-main:has(.sticky-buy) {
+    padding-bottom: 78px;
+  }
+
+  .sticky-buy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -12px 32px -20px rgba(11, 13, 16, 0.35);
+    backdrop-filter: blur(10px);
+  }
+
+  .sticky-buy > div {
+    display: grid;
+    min-width: 0;
+  }
+
+  .sticky-buy strong {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sticky-buy span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .sticky-buy .button {
+    flex-shrink: 0;
+    padding-inline: 18px;
+    white-space: nowrap;
+  }
+
+  /* Keep the WhatsApp bubble clear of the sticky buy bar on product pages. */
+  body:has(.sticky-buy) .whatsapp-float {
+    bottom: 92px;
+  }
+
+  .cart-layout,
+  .checkout-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card,
+  .legal-nav {
+    position: static;
+  }
+
+  .summary-card {
+    max-width: none;
+  }
+
+  .story,
+  .founder-band,
+  .brand-band,
+  .services-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .founder-band__media {
+    max-width: 360px;
+  }
+
+  .value-list,
+  .contact-quick,
+  .prep-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .value-row {
+    padding: 20px;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .legal-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .legal-nav {
+    position: static;
+  }
+
+  .legal-nav__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-nav__list a {
+    width: auto;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 12px;
+  }
+
+  .legal-highlights {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .legal-section,
+  .faq-item summary,
+  .faq-item p {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .legal-section p {
+    padding-left: 0;
+  }
+
+  .shop-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .shop-filters {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 110;
+    top: auto;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 22px 24px 30px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -20px 60px -30px rgba(11, 13, 16, 0.4);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.26s;
+  }
+
+  .shop-filters.is-open {
+    transform: translateY(0);
+    visibility: visible;
+    z-index: 110;
+  }
+
+  .shop-filters__panel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .shop-filters__guide {
+    display: none;
+  }
+
+  .shop-filters__overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+    width: 100%;
+    border: 0;
+    background: rgba(11, 13, 16, 0.42);
+    cursor: pointer;
+  }
+
+  .shop-filters__close,
+  .shop-filter-button {
+    display: inline-flex;
+  }
+
+  .shop-toolbar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+
+  .shop-search {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .shop-sort {
+    justify-self: end;
+  }
+
+  .product-grid--listing {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer__brand {
+    grid-column: span 2;
+  }
+
+  .footer__visit {
+    grid-column: auto;
+  }
+
+  .flagship {
+    grid-template-columns: 1fr;
+  }
+
+  .flagship__media {
+    max-width: 360px;
+  }
+
+  .step-list--wide {
+    grid-template-columns: 1fr 1fr;
+  }
+
+
+
+  /* Keep the form first on small screens; the summary follows it. */
+  .checkout-summary {
+    order: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    padding-inline: 20px;
+  }
+
+  .announcement p span:not(:first-child) {
+    display: none;
+  }
+
+  .announcement p span {
+    padding-left: 0;
+  }
+
+  .announcement p span::before {
+    display: none;
+  }
+
+  .home-hero__inner {
+    min-height: clamp(460px, calc(100svh - 100px), 620px);
+    padding-block: 0 30px;
+  }
+
+  .home-hero__display {
+    top: 36%;
+    font-size: clamp(3.2rem, 17vw, 6rem);
+  }
+
+  .home-hero__product {
+    top: 38px;
+    left: 52%;
+    height: min(56%, 360px);
+  }
+
+  .home-hero__copy > p {
+    font-size: 15.5px;
+    max-width: 30ch;
+  }
+
+  .home-hero__actions {
+    margin-top: 16px;
+    gap: 8px;
+  }
+
+  .home-hero__actions .button {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+  }
+
+  .section-head {
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .section-head h2 {
+    max-width: 24ch;
+  }
+
+  .product-grid,
+  .product-grid--listing {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+
+  .product-card,
+  .product-grid--listing .product-card {
+    padding: 14px;
+    border-radius: var(--radius-lg);
+  }
+
+  .product-card__badges {
+    top: 10px;
+    left: 10px;
+  }
+
+  .product-card__title {
+    font-size: 14.5px;
+  }
+
+  .product-card__price strong {
+    font-size: 15.5px;
+  }
+
+  .product-card__price .product-card__price-request {
+    font-size: 13.5px;
+  }
+
+  .product-card__icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .collection-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .collection-card,
+  .service-card {
+    min-height: 360px;
+  }
+
+  .collection-card__top,
+  .service-card__top {
+    padding: 20px 20px 0;
+  }
+
+  .collection-card__panel,
+  .service-card__panel {
+    padding: 20px;
+  }
+
+  .flagship {
+    gap: 26px;
+  }
+
+  .flagship__specs li {
+    grid-template-columns: 92px 1fr;
+  }
+
+  .clinic-band__stats {
+    gap: 10px;
+  }
+
+  .page-hero {
+    padding: calc(var(--header-h) + 28px) 0 32px;
+  }
+
+  .page-hero h1 {
+    max-width: none;
+  }
+
+  .page-hero p {
+    font-size: 15px;
+  }
+
+  .cart-item {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .cart-item__media .product-art {
+    width: 76px;
+  }
+
+  .cart-item .qty-stepper {
+    grid-column: 2;
+    min-width: 100px;
+    height: 38px;
+  }
+
+  .cart-item__end {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    min-width: 84px;
+  }
+
+  .summary-card,
+  .form-section,
+  .contact-form,
+  .contact-card {
+    padding: 24px;
+  }
+
+  .pay-box {
+    grid-template-columns: 1fr;
+  }
+
+  .pay-box__qr {
+    justify-self: start;
+  }
+
+  .pay-box__qr img {
+    max-width: 160px;
+  }
+
+  .gallery__support {
+    grid-template-columns: 1fr;
+  }
+
+  .map-card iframe {
+    height: 300px;
+  }
+
+  .story__panel,
+  .brand-band__spotlight,
+  .services-triage {
+    padding: 28px;
+  }
+
+  .founder-band__facts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .story__panel-stats div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .step-list--wide {
+    grid-template-columns: 1fr;
+  }
+
+  .clinic-values {
+    grid-template-columns: 1fr;
+  }
+
+  .services-note,
+  .shop-help {
+    padding: 24px;
+  }
+
+
+
+  .cta-band__actions {
+    width: 100%;
+  }
+
+  .footer__top {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 22px;
+    padding-bottom: 36px;
+  }
+
+  .footer__brand {
+    grid-column: span 2;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .whatsapp-float {
+    bottom: 16px;
+    right: 16px;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .whatsapp-float span {
+    display: none;
+  }
+
+  /* keep sticky product bar clear of the WhatsApp button */
+  .sticky-buy {
+    padding-right: 84px;
+  }
+}
+
+@media (max-width: 520px) {
+  .header__inner {
+    gap: 10px;
+  }
+
+  .header__pill {
+    height: 56px;
+    padding: 4px;
+  }
+
+  .header__pill--nav .brand {
+    padding: 0 6px 0 8px;
+  }
+
+  /* Bar is 56px tall here, so the hero lifts by the same amount. */
+  :root {
+    --header-h: 72px;
+  }
+
+  .brand__mark {
+    --mark-h: 36px;
+  }
+
+  .home-hero__actions .button {
+    width: 100%;
+  }
+
+  .trust-strip__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .trust-strip__item {
+    padding: 16px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .trust-strip__item + .trust-strip__item {
+    padding-left: 0;
+  }
+
+  .trust-strip__item:nth-child(n + 3) {
+    border-top: 0;
+  }
+
+  .trust-strip__item:last-child {
+    border-bottom: 0;
+  }
+
+  .shop-sort span {
+    display: none;
+  }
+
+  .shop-sort select {
+    font-size: 12.5px;
+  }
+
+  .footer__top {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__brand {
+    grid-column: auto;
+  }
+
+  .footer__legal {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .product-grid,
+  .product-grid--listing {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery__thumbs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .checkout-steps {
+    gap: 8px 14px;
+  }
+
+  .checkout-steps li {
+    font-size: 11.5px;
+  }
+
+  .cta-band__actions .button {
+    width: 100%;
+  }
+
+  .not-found {
+    padding: 56px 0;
+  }
+}

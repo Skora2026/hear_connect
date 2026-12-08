@@ -1,0 +1,117 @@
+/* Hear Connect design tokens — the only source of colour values in the project.
+   Palette is derived from the Hear Connect logo: a deep clinical blue for the
+   ear outline and a warm orange for the speech mark. Blue carries the surfaces
+   and type; orange is reserved for accents (eyebrow ticks, figures, the cart
+   badge, hovers on the primary action). */
+:root {
+  /* Core surfaces */
+  --ink-900: #05192b;       /* headings, dark bands, deep logo-blue ink */
+  --ink-800: #0a2439;
+  --ink-700: #1b3a52;
+  --ink: #1a3348;           /* body copy */
+  --muted: #52697d;         /* secondary copy */
+  --line: #d9e5ef;          /* hairlines, inputs */
+  --line-strong: #b6cadd;
+  --canvas: #edf3fa;        /* page background */
+  --canvas-tint: #e3eef8;   /* media wells and quiet fills */
+  --surface: #ffffff;
+
+  /* Brand — sampled from the supplied artwork: the ear and sound waves stroke
+     #0262a5, the "HEAR CONNECT" wordmark #054279, the speech mark #fe9225. */
+  --logo-blue: #0262a5;
+  --logo-wordmark: #054279;
+  --logo-orange: #fe9225;
+  --brand: #16659f;          /* links, primary actions, selected states, focus */
+  --brand-bright: #2b8fd9;   /* glows, highlights on dark glass */
+  --brand-dark: #0a4067;
+  --brand-soft: #e6f1fa;
+  --brand-line: #c8e0f2;
+  --accent: var(--logo-orange);
+  --accent-ink: #a3560a;
+  --accent-soft: #fff2e1;
+
+  /* Warm signal (ratings, offers, low stock) */
+  --amber: var(--logo-orange);
+  --amber-ink: var(--accent-ink);
+  --amber-soft: var(--accent-soft);
+
+  /* Status */
+  --success: #0e9f6e;
+  --success-soft: #e8f7f1;
+  --danger: #d92d20;
+  --danger-soft: #fef3f2;
+  --warning: var(--logo-orange);
+
+  /* ---------- Liquid glass ----------
+     One recipe, reused everywhere: a translucent fill, a blurred and saturated
+     backdrop, a bright inner bevel and a soft outer shade. Light glass is for
+     panes on the page; dark glass is for bands and the footer. */
+  --glass-blur: 22px;
+  --glass-sat: 1.55;
+  --glass-fill: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--surface) 72%, transparent),
+    color-mix(in srgb, var(--surface) 46%, transparent)
+  );
+  --glass-fill-soft: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--surface) 60%, transparent),
+    color-mix(in srgb, var(--surface) 34%, transparent)
+  );
+  --glass-bevel:
+    inset 1px 1px 0 color-mix(in srgb, var(--surface) 92%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--surface) 52%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--surface) 34%, transparent);
+  --glass-drop: 0 26px 56px -34px color-mix(in srgb, var(--brand-dark) 52%, transparent);
+  --glass-edge: color-mix(in srgb, var(--surface) 74%, transparent);
+  --glass-ink: color-mix(in srgb, var(--ink-900) 8%, transparent);
+
+  --glass-dark-fill: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--ink-900) 90%, transparent),
+    color-mix(in srgb, var(--brand-dark) 82%, transparent)
+  );
+  --glass-dark-bevel:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --glass-dark-drop: 0 34px 70px -46px rgba(3, 18, 34, 0.85);
+
+  /* Darkest colour the hero's shader settles into at its bottom edge (#000000);
+     the carousel band below continues it flat so the two sections read as one. */
+  --band-ink: #000000;
+
+  /* The colour the page breathes through the glass */
+  --aurora:
+    radial-gradient(48rem 34rem at 8% -6%, color-mix(in srgb, var(--brand-bright) 26%, transparent), transparent 68%),
+    radial-gradient(40rem 30rem at 96% 6%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%),
+    radial-gradient(60rem 44rem at 62% 108%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 70%);
+
+  /* Shape and depth */
+  --radius: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(5, 25, 43, 0.04);
+  --shadow-2: 0 1px 2px rgba(5, 25, 43, 0.04), 0 16px 36px -18px rgba(5, 25, 43, 0.22);
+  --shadow: var(--shadow-2);
+
+  /* Layout */
+  --container: 1280px;
+  --header-h: 76px;
+
+  /* Backwards-compatible aliases used by admin, Tailwind and older pieces. */
+  --navy-900: var(--ink-900);
+  --blue-600: var(--brand);
+  --blue-700: var(--brand-dark);
+  --blue-100: var(--brand-line);
+  --blue-50: var(--brand-soft);
+  --orange-500: var(--logo-orange);
+  --orange-600: var(--accent-ink);
+  --orange-50: var(--accent-soft);
+  --border: var(--line);
+  --bg: var(--canvas);
+  --white: var(--surface);
+}
