@@ -15,8 +15,9 @@ const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
  *
  * Scroll progress is computed here and written to custom properties on the
  * track, so CSS owns the clip, radius, scale and offsets and React never
- * re-renders while scrolling. Sound is on by default with a mute control; when
- * the browser blocks an unmuted autoplay the frame offers a tap to start it.
+ * re-renders while scrolling. Starts muted so browser autoplay policies permit
+ * immediate playback on fresh domains (such as Vercel), with a sound toggle in
+ * the corner; only shows a tap-to-play prompt if playback is still blocked.
  */
 export default function VideoBand({
   title = "Hear Connect, in under a minute.",
@@ -27,7 +28,7 @@ export default function VideoBand({
   const trackRef = useRef(null);
   const videoRef = useRef(null);
   const needsTapRef = useRef(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [needsTap, setNeedsTap] = useState(false);
   const [inView, setInView] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -100,7 +101,14 @@ export default function VideoBand({
     return () => io.disconnect();
   }, []);
 
-  // Play only while the stage is on screen and the tab is visible.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.defaultMuted = muted;
+    video.muted = muted;
+  }, [muted]);
+
+  // Play muted by default so autoplay works without prior engagement on fresh domains.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return undefined;
@@ -113,6 +121,16 @@ export default function VideoBand({
     const attempt = video.play();
     if (attempt && typeof attempt.catch === "function") {
       attempt.catch(() => {
+        if (!video.muted) {
+          video.defaultMuted = true;
+          video.muted = true;
+          setMuted(true);
+          video.play().catch(() => {
+            needsTapRef.current = true;
+            setNeedsTap(true);
+          });
+          return;
+        }
         needsTapRef.current = true;
         setNeedsTap(true);
       });
