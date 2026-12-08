@@ -196,12 +196,6 @@ export default function Navbar() {
             />
           </div>
 
-          {settings.phone && (
-            <a className="header__phone" href={telHref(settings.phone)} aria-label={`Call ${settings.phone}`}>
-              {settings.phone}
-            </a>
-          )}
-
           <button
             className="header__cart header__cart--mobile"
             type="button"
