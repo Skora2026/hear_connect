@@ -438,11 +438,15 @@
   color: #7cc3f8;
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 900px) {
   .service-card__hover-grad,
-  .service-card__panel {
-    opacity: 1;
-    transform: none;
+  .service-card:hover .service-card__hover-grad,
+  .service-card:focus-visible .service-card__hover-grad,
+  .service-card__panel,
+  .service-card:hover .service-card__panel,
+  .service-card:focus-visible .service-card__panel {
+    opacity: 0;
+    transform: translateY(26px);
   }
 }
 

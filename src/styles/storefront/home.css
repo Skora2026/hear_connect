@@ -470,11 +470,15 @@
   color: #fff;
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 900px) {
   .collection-card__hover-grad,
-  .collection-card__panel {
-    opacity: 1;
-    transform: none;
+  .collection-card:hover .collection-card__hover-grad,
+  .collection-card:focus-visible .collection-card__hover-grad,
+  .collection-card__panel,
+  .collection-card:hover .collection-card__panel,
+  .collection-card:focus-visible .collection-card__panel {
+    opacity: 0;
+    transform: translateY(26px);
   }
 }
 
