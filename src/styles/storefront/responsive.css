@@ -25,15 +25,17 @@
   /* Pin to the viewport on mobile so overscroll and address-bar shifts never move the bar. */
   .site-header {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto 0;
     width: 100%;
-    transform: translate3d(0, 0, 0);
+    z-index: 90;
   }
 
   .site-main {
     padding-top: var(--header-h);
+  }
+
+  .home-hero {
+    overflow-x: clip;
   }
 
   .header__nav,
