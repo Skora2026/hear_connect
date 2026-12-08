@@ -15,9 +15,9 @@ const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
  *
  * Scroll progress is computed here and written to custom properties on the
  * track, so CSS owns the clip, radius, scale and offsets and React never
- * re-renders while scrolling. Starts muted so browser autoplay policies permit
- * immediate playback on fresh domains (such as Vercel), with a sound toggle in
- * the corner; only shows a tap-to-play prompt if playback is still blocked.
+ * re-renders while scrolling. Sound defaults to on: we attempt unmuted
+ * playback when visible, fall back to muted autoplay if the browser blocks
+ * unmuted autoplay on a fresh origin, and unlock audio on the first tap/click.
  */
 export default function VideoBand({
   title = "Hear Connect, in under a minute.",
@@ -28,7 +28,9 @@ export default function VideoBand({
   const trackRef = useRef(null);
   const videoRef = useRef(null);
   const needsTapRef = useRef(false);
-  const [muted, setMuted] = useState(true);
+  const userMutedRef = useRef(false);
+  const waitingUnlockRef = useRef(false);
+  const [muted, setMuted] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const [inView, setInView] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -101,31 +103,35 @@ export default function VideoBand({
     return () => io.disconnect();
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.defaultMuted = muted;
-    video.muted = muted;
-  }, [muted]);
-
-  // Play muted by default so autoplay works without prior engagement on fresh domains.
+  // Try unmuted autoplay while in view; if blocked on a fresh origin, keep playing muted
+  // and unlock audio on the visitor's first interaction.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return undefined;
+
+    let cancelled = false;
+    const targetMuted = userMutedRef.current;
+    video.defaultMuted = targetMuted;
+    video.muted = targetMuted;
 
     if (!inView || document.visibilityState !== "visible") {
       video.pause();
       return undefined;
     }
 
-    const attempt = video.play();
-    if (attempt && typeof attempt.catch === "function") {
+    const startPlayback = () => {
+      const attempt = video.play();
+      if (!attempt || typeof attempt.catch !== "function") return;
+
       attempt.catch(() => {
+        if (cancelled) return;
         if (!video.muted) {
           video.defaultMuted = true;
           video.muted = true;
           setMuted(true);
+          waitingUnlockRef.current = !userMutedRef.current;
           video.play().catch(() => {
+            if (cancelled) return;
             needsTapRef.current = true;
             setNeedsTap(true);
           });
@@ -134,26 +140,57 @@ export default function VideoBand({
         needsTapRef.current = true;
         setNeedsTap(true);
       });
-    }
+    };
+
+    startPlayback();
+
+    const unlockSound = (event) => {
+      if (!waitingUnlockRef.current || userMutedRef.current) return;
+      if (event?.target?.closest?.(".video-band__sound")) return;
+      waitingUnlockRef.current = false;
+      video.defaultMuted = false;
+      video.muted = false;
+      setMuted(false);
+      video.play().catch(() => {});
+      cleanupUnlock();
+    };
+
+    const cleanupUnlock = () => {
+      window.removeEventListener("click", unlockSound, true);
+      window.removeEventListener("touchend", unlockSound, true);
+      window.removeEventListener("keydown", unlockSound, true);
+    };
+
+    window.addEventListener("click", unlockSound, true);
+    window.addEventListener("touchend", unlockSound, true);
+    window.addEventListener("keydown", unlockSound, true);
 
     const onVisibility = () => {
       if (document.visibilityState === "visible" && !needsTapRef.current) {
-        video.play().catch(() => {});
+        startPlayback();
       } else if (document.visibilityState !== "visible") {
         video.pause();
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      cancelled = true;
+      cleanupUnlock();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [inView]);
 
   const toggleSound = () => {
     const video = videoRef.current;
     const next = !muted;
+    userMutedRef.current = next;
+    waitingUnlockRef.current = false;
     setMuted(next);
     if (!video) return;
     needsTapRef.current = false;
     setNeedsTap(false);
+    video.defaultMuted = next;
     video.muted = next;
     video.play().catch(() => {});
   };
@@ -161,9 +198,12 @@ export default function VideoBand({
   const playWithSound = () => {
     const video = videoRef.current;
     if (!video) return;
+    userMutedRef.current = false;
+    waitingUnlockRef.current = false;
     needsTapRef.current = false;
     setNeedsTap(false);
     setMuted(false);
+    video.defaultMuted = false;
     video.muted = false;
     video.play().catch(() => {});
   };
