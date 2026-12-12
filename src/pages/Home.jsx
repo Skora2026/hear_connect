@@ -1,29 +1,63 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarCheck, Check } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck,
+  Check,
+  ClipboardList,
+  Clock,
+  Ear,
+  FileText,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { useCart } from "../context/CartContext.jsx";
-import { formatPrice } from "../format.js";
+import { useSite } from "../context/SiteContext.jsx";
+import { CLINIC_NAME, formatPrice, resolveClinicContact } from "../format.js";
 import ProductVisual from "../components/ProductVisual.jsx";
 import RangeCarousel from "../components/RangeCarousel.jsx";
 import Hero from "../components/Hero.jsx";
 import TrustWarp from "../components/TrustWarp.jsx";
 import VideoBand from "../components/VideoBand.jsx";
-import { CATEGORY_ORDER, categoryHref, categoryMeta, isOnRequest } from "../catalog.js";
+import ClinicServices from "../components/ClinicServices.jsx";
+import { CredentialsBand, SpeechTherapyBand, StyleStrip } from "../components/ClinicSections.jsx";
+import Timeline from "../components/ui/Timeline.jsx";
+import { VISIT_STEPS } from "../clinicContent.js";
+import { categoryHref, isOnRequest } from "../catalog.js";
 import usePageMeta from "../usePageMeta.js";
 
-const STEPS = [
-  { title: "Browse the range", text: "Compare brands, styles, technology levels and published June 2026 MRPs." },
-  { title: "Book a hearing test", text: "A 30-minute assessment tells us what your ears need." },
-  { title: "Trial in clinic", text: "Try the devices that suit your audiogram and lifestyle." },
-  { title: "Fitted & supported", text: "We programme the aid, then handle reviews and repairs." },
+// One icon per visit step, in the same order as VISIT_STEPS.
+const VISIT_ICONS = [MessageCircle, Ear, FileText, CalendarCheck];
+
+// The clinic's own order of work, in the words the About page already uses.
+const CLINIC_RULES = [
+  {
+    title: "We test before we recommend",
+    text: "No device is suggested until an audiogram is in front of us.",
+  },
+  {
+    title: "The audiogram picks the model",
+    text: "Style, gain and technology level follow your hearing, not the shelf.",
+  },
+  {
+    title: "You try it before you buy it",
+    text: "Flex:trial on selected models, worn through your own day.",
+  },
+  {
+    title: "Reviews and repairs stay here",
+    text: "Cleaning, programming and servicing happen in the same clinic.",
+  },
 ];
 
 export default function Home() {
   usePageMeta(
-    "Hearing aids, tests & speech therapy in Greater Noida West",
-    "Audiologist-led hearing tests, Unitron and Phonak hearing aids, speech therapy and ear care at Hear Connect LLP, Greater Noida West."
+    "Hearing tests, speech therapy & hearing aids in Greater Noida West",
+    "Audiologist-led hearing tests, speech and language therapy, ear care and hearing aid fitting at Hear Connect Speech & Hearing Clinic, Greater Noida West."
   );
 
   const { products, loading, error } = useCart();
+  const { settings } = useSite();
+  const contact = resolveClinicContact(settings);
 
   // Lead with devices; accessories fill the rest of the row.
   const featured = [
@@ -38,22 +72,6 @@ export default function Home() {
   const heroProduct =
     products.find((product) => product.slug === "phonak-audeo-infinio") || spotlight;
 
-  const categories = CATEGORY_ORDER.map((name) => {
-    const items = products.filter((product) => product.category === name);
-    return {
-      name,
-      count: items.length,
-      product: items[0] || null,
-      meta: categoryMeta(name),
-    };
-  }).filter((category) => category.count > 0);
-
-  const hearingAidPrices = products
-    .filter((product) => product.category === "Hearing Aids")
-    .map((product) => Number(product.price) || 0)
-    .filter((price) => price > 0);
-  const fromPrice = hearingAidPrices.length ? Math.min(...hearingAidPrices) : 0;
-
   const spotlightPrice = Number(spotlight?.price) || 0;
   const spotlightMrp = Number(spotlight?.mrp) || 0;
   const spotlightOff =
@@ -61,113 +79,143 @@ export default function Home() {
 
   return (
     <>
-      <Hero product={heroProduct} fromPrice={fromPrice} />
+      <Hero product={heroProduct} products={products} />
 
       <TrustWarp />
 
-      <section className="section section--paper section--connected-top">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">Shop by category</span>
-              <h2>Start with what you need.</h2>
+      <ClinicServices />
+
+      <Timeline
+        eyebrow="Your first visit"
+        title="What happens when you come in."
+        action={
+          <Link className="text-link" to="/services">
+            All clinic services <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        }
+        items={VISIT_STEPS.map((step, index) => ({
+          key: step.title,
+          title: step.title,
+          meta: step.time,
+          text: step.text,
+          icon: VISIT_ICONS[index],
+        }))}
+        foot={
+          <div className="visit-foot">
+            <div className="visit-foot__bring">
+              <span className="visit-foot__label">Bring with you</span>
+              <ul>
+                <li>
+                  <FileText size={15} aria-hidden="true" /> Previous hearing reports or ENT notes
+                </li>
+                <li>
+                  <ClipboardList size={15} aria-hidden="true" /> A list of the medicines you take
+                </li>
+                <li>
+                  <Clock size={15} aria-hidden="true" /> About an hour for the visit
+                </li>
+              </ul>
             </div>
-            <Link className="text-link" to="/products">
-              All products <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            <div className="visit-foot__actions">
+              <Link className="button button--light" to="/contact">
+                Book a hearing test <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link className="button button--outline-light" to="/services">
+                See all services
+              </Link>
+            </div>
+          </div>
+        }
+      />
+
+      <section className="section">
+        <div className="wrap founder-band">
+          <div className="founder-band__media">
+            <img
+              src="/media/brand/founder-abhishek.webp"
+              alt="Abhishek Kumar Mishra, founder of Hear Connect"
+              width={960}
+              height={1280}
+              loading="lazy"
+            />
+            <div className="founder-band__caption">
+              <strong>{settings.contact_name || "Abhishek Kumar Mishra"}</strong>
+              <span>{settings.contact_title || "Audiologist & Speech Language Pathologist"}</span>
+            </div>
           </div>
 
-          {error && <p className="notice notice--error">{error}</p>}
-          {loading && !error && <p className="notice">Loading the shop…</p>}
-
-          {!loading && !error && (
-            <div className="collection-grid">
-              {categories.map(({ name, count, product, meta }) => (
-                <Link className="collection-card" key={name} to={categoryHref(name)}>
-                  {meta.image ? (
-                    <img
-                      className="collection-card__bg"
-                      src={meta.image}
-                      alt=""
-                      loading="lazy"
-                      width={960}
-                      height={960}
-                    />
-                  ) : (
-                    product && (
-                      <div className="collection-card__bg collection-card__bg--art" aria-hidden="true">
-                        <ProductVisual product={product} />
-                      </div>
-                    )
-                  )}
-
-                  <div className="collection-card__scrim" aria-hidden="true" />
-                  <div className="collection-card__hover-grad" aria-hidden="true" />
-
-                  <div className="collection-card__top">
-                    <h3>{name}</h3>
-                  </div>
-
-                  <div className="collection-card__panel">
-                    <span className="collection-card__kicker">
-                      ← {name.toUpperCase()} · {count} {count === 1 ? "MODEL" : "MODELS"}
-                    </span>
-                    <div className="collection-card__summary">
-                      <strong>{meta.highlight || name}</strong>
-                      <p>{meta.blurb}</p>
-                    </div>
-                    <div className="collection-card__foot">
-                      <span className="collection-card__meta">{meta.metaLine || "Fitted in clinic"}</span>
-                      <span className="collection-card__more">
-                        Shop {name} <ArrowRight size={14} aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+          <div className="founder-band__copy">
+            <span className="eyebrow">About the founder</span>
+            <h2>Abhishek Kumar Mishra started Hear Connect to keep testing and fitting in one place.</h2>
+            <p>
+              Abhishek started the clinic in May 2025 in Greater Noida West to close a gap patients
+              run into: hearing aid retail moving faster than diagnostic care. The clinic pairs
+              audiometry, speech therapy and device fitting as one practice.
+            </p>
+            <p>
+              A BASLP graduate of DSMNRU, he is registered with the Rehabilitation Council of India
+              (RCI Reg. No. {settings.rci_reg_no || "A87754"}) and UPISHA (Reg. No.{" "}
+              {settings.upisha_reg_no || "UP018"}). Audiologists and speech-language pathologists
+              work from one set of notes, so a hearing test, a fitting and a therapy plan stay in the
+              same hands.
+            </p>
+            <figure className="founder-quote">
+              <blockquote>
+                &ldquo;Diagnose clearly first, then fit and support the right aid for life.&rdquo;
+              </blockquote>
+              <figcaption>The rule the clinic runs on</figcaption>
+            </figure>
+            <div className="founder-band__facts">
+              <div>
+                <strong>May 2025</strong>
+                <span>Founded in Greater Noida West</span>
+              </div>
+              <div>
+                <strong>One team</strong>
+                <span>Audiologists and speech therapists</span>
+              </div>
+              <div>
+                <strong>In house</strong>
+                <span>Fitting, programming and repairs</span>
+              </div>
             </div>
-          )}
+            <div className="brand-band__tags founder-band__tags">
+              <span>DPIIT DIPP217026</span>
+              <span>Udyam {settings.udyam_no || "UDYAM-UP-28-0161041"}</span>
+              <span>GSTIN {settings.gstin || "09AASFH2536A1ZG"}</span>
+            </div>
+            <div className="founder-band__actions">
+              <Link className="button button--ghost" to="/about">
+                About the clinic <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="section section--paper section--connected-bottom">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">The range</span>
-              <h2>Devices and tools chosen by our audiologists.</h2>
-            </div>
-            <Link className="text-link" to="/products">
-              Shop everything <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-
-          {loading && !error && <p className="notice">Loading products…</p>}
-
-          {!loading && !error && <RangeCarousel products={featured} />}
-        </div>
-      </section>
+      <SpeechTherapyBand />
 
       <VideoBand />
 
       <section className="section">
         <div className="wrap split-promo">
           <div className="split-promo__main">
-            <span className="eyebrow">A better way to choose</span>
-            <h2>From browsing to better hearing.</h2>
+            <span className="eyebrow">How we work</span>
+            <h2>Test first. Then the device.</h2>
             <ol className="step-list">
-              {STEPS.map((step, index) => (
-                <li key={step.title}>
+              {CLINIC_RULES.map((rule, index) => (
+                <li key={rule.title}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.text}</p>
+                    <h3>{rule.title}</h3>
+                    <p>{rule.text}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <Link className="button button--ghost" to="/contact">
-              Book a hearing test <ArrowRight size={16} aria-hidden="true" />
+            <Link className="button button--ghost" to="/services">
+              See how a visit works <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
@@ -176,7 +224,7 @@ export default function Home() {
               <CalendarCheck size={24} strokeWidth={1.6} />
             </span>
             <span className="eyebrow eyebrow--light">The clinic visit</span>
-            <h2>Not sure which device is right?</h2>
+            <h2>Start with a hearing test.</h2>
             <p>
               Book a 30-minute assessment. We will explain your audiogram, talk through the styles
               that suit it, and let you try devices before you decide.
@@ -186,7 +234,7 @@ export default function Home() {
                 <Check size={15} aria-hidden="true" /> Audiologists, not salespeople
               </li>
               <li>
-                <Check size={15} aria-hidden="true" /> Unitron and Phonak, serviced in house
+                <Check size={15} aria-hidden="true" /> Fitting, programming and servicing in house
               </li>
               <li>
                 <Check size={15} aria-hidden="true" /> Written report after every visit
@@ -201,6 +249,84 @@ export default function Home() {
           </aside>
         </div>
       </section>
+
+      <section className="section section--ink">
+        <div className="wrap">
+          <div className="footer-cta-card visit-cta">
+            <div className="footer-cta-card__copy">
+              <span className="footer-cta-card__eyebrow">Visit the clinic</span>
+              <h2>Come in for a hearing test.</h2>
+              <p>
+                Book a 30-minute assessment. We test first, explain the audiogram in plain words,
+                and only then talk about devices.
+              </p>
+              <ul className="visit-cta__list">
+                <li>
+                  <MapPin size={16} aria-hidden="true" />
+                  <span>{contact.address}</span>
+                </li>
+                <li>
+                  <Phone size={16} aria-hidden="true" />
+                  <a href={contact.telUrl}>{contact.phone}</a>
+                </li>
+                {contact.hours && (
+                  <li>
+                    <Clock size={16} aria-hidden="true" />
+                    <span>{contact.hours}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            <div className="footer-cta-card__actions visit-cta__actions">
+              <Link
+                className="footer-cta-card__btn footer-cta-card__btn--primary"
+                to="/contact"
+              >
+                Book a hearing test <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <a
+                className="footer-cta-card__btn footer-cta-card__btn--secondary"
+                href={contact.directionsUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Get directions
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section--paper">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">The range</span>
+              <h2>The range our audiologists fit.</h2>
+            </div>
+            <Link className="text-link" to="/products">
+              Shop everything <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {loading && !error && <p className="notice">Loading products…</p>}
+          {error && <p className="notice notice--error">{error}</p>}
+
+          {!loading && !error && <RangeCarousel products={featured} />}
+
+          <div className="range-links">
+            <Link className="text-link" to={categoryHref("Hearing Aids")}>
+              Hearing aids <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link className="text-link" to={categoryHref("Accessories")}>
+              Accessories <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <StyleStrip />
 
       {spotlight && (
         <section className="section section--ink section--beam-glass">
@@ -245,6 +371,9 @@ export default function Home() {
                   <Link className="button button--light" to={`/products/${spotlight.slug}`}>
                     View this device <ArrowRight size={16} aria-hidden="true" />
                   </Link>
+                  <Link className="button button--outline-light" to="/contact">
+                    Book a fitting
+                  </Link>
                 </div>
               </div>
             </div>
@@ -252,45 +381,52 @@ export default function Home() {
         </section>
       )}
 
+      <CredentialsBand settings={settings} />
+
       <section className="section">
         <div className="wrap clinic-band">
           <div className="clinic-band__panel">
-            <span className="eyebrow eyebrow--light">Authorised dealer</span>
+            <span className="eyebrow eyebrow--light">Speech and hearing care</span>
             <p className="clinic-band__quote">
-              Unitron and Phonak, fitted by the clinic that also services them.
+              Speech and language therapy, with audiology behind every plan.
             </p>
             <div className="clinic-band__stats">
               <div>
-                <strong>2</strong>
-                <span>manufacturer ranges</span>
+                <strong>Therapy</strong>
+                <span>Speech &amp; language, all ages</span>
               </div>
               <div>
                 <strong>2025</strong>
-                <span>LLP incorporated</span>
+                <span>Clinic opened</span>
               </div>
               <div>
-                <strong>1</strong>
-                <span>clinic, one team</span>
+                <strong>1 team</strong>
+                <span>Audiologist &amp; speech therapist</span>
               </div>
             </div>
           </div>
           <div className="clinic-band__copy">
-            <span className="eyebrow">The clinic behind the shop</span>
-            <h2>A young clinic with a deliberately narrow range.</h2>
+            <span className="eyebrow">What the clinic is for</span>
+            <h2>A young clinic built around speech and language therapy.</h2>
             <p>
-              Hear Connect LLP was incorporated in May 2025 and is registered in Greater Noida West.
-              We fit Unitron and Phonak devices, so the shop only lists equipment our own
-              audiologists work with every day — not a catalogue of everything on the market.
+              Hear Connect Speech &amp; Hearing Clinic opened in May 2025 in Greater Noida West. Speech
+              and language therapy sits at the centre of the clinic: helping a child speak clearly,
+              and helping adults speak and listen with less strain. Audiometry stays part of every
+              plan, because a hearing test comes before the therapy plan — and before any hearing
+              aid.
             </p>
             <ul className="check-list">
               <li>
-                <Check size={15} aria-hidden="true" /> Audiologists and speech-language pathologists in one team
+                <Check size={15} aria-hidden="true" /> One-to-one speech and language therapy for
+                children and adults
               </li>
               <li>
-                <Check size={15} aria-hidden="true" /> Exact technology level and gain matched to your audiogram
+                <Check size={15} aria-hidden="true" /> Hearing assessment and a written audiogram
+                that guides the therapy plan
               </li>
               <li>
-                <Check size={15} aria-hidden="true" /> Written reports and home plans after every visit
+                <Check size={15} aria-hidden="true" /> Hearing aids offered only when the audiogram
+                calls for them
               </li>
             </ul>
             <Link className="button button--ghost" to="/about">

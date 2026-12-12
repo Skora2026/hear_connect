@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import api, { apiError, mediaUrl } from "../api";
+import api, { apiError } from "../api";
 import { formatPrice, telHref } from "../format.js";
 import {
   EMAIL_LABELS,
@@ -16,11 +16,44 @@ export default function AdminOrderDetail() {
   const navigate = useNavigate();
 
   const [order, setOrder] = useState(null);
+  const [proofUrl, setProofUrl] = useState("");
+  const [proofError, setProofError] = useState(false);
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!order?.id || !order?.payment_proof) {
+      setProofUrl("");
+      setProofError(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let objectUrl = "";
+    setProofError(false);
+
+    api
+      .blob(`/admin/orders/${order.id}/proof`)
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setProofUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProofUrl("");
+          setProofError(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [order?.id, order?.payment_proof]);
 
   useEffect(() => {
     let cancelled = false;
@@ -215,7 +248,7 @@ export default function AdminOrderDetail() {
             <dl className="admin-detail-list">
               <div>
                 <dt>Method</dt>
-                <dd>{order.payment_method === "qr" ? "UPI QR" : "Online"}</dd>
+                <dd>{order.payment_method === "qr" ? "UPI QR" : order.payment_method}</dd>
               </div>
               <div>
                 <dt>UPI reference</dt>
@@ -241,15 +274,21 @@ export default function AdminOrderDetail() {
 
             <h3 className="admin-subhead">Payment screenshot</h3>
             {order.payment_proof ? (
-              <a
-                className="admin-proof"
-                href={mediaUrl(order.payment_proof)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <img src={mediaUrl(order.payment_proof)} alt="Customer payment screenshot" />
-                <span>Open full size ↗</span>
-              </a>
+              proofUrl ? (
+                <a
+                  className="admin-proof"
+                  href={proofUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img src={proofUrl} alt="Customer payment screenshot" />
+                  <span>Open full size ↗</span>
+                </a>
+              ) : proofError ? (
+                <p className="admin-muted">Could not load payment screenshot.</p>
+              ) : (
+                <p className="admin-muted">Loading payment screenshot…</p>
+              )
             ) : (
               <p className="admin-muted">No screenshot was uploaded.</p>
             )}

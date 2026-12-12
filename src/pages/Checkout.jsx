@@ -93,7 +93,10 @@ export default function Checkout() {
   function validate() {
     const next = {};
     if (form.name.trim().length < 2) next.name = "Please enter your full name.";
-    if (!PHONE_PATTERN.test(form.phone.trim())) next.phone = "Enter a phone number we can call you on.";
+    const trimmedPhone = form.phone.trim();
+    if (!PHONE_PATTERN.test(trimmedPhone) || trimmedPhone.replace(/\D/g, "").length < 6) {
+      next.phone = "Enter a phone number we can call you on.";
+    }
     if (!EMAIL_PATTERN.test(form.email.trim())) next.email = "Enter a valid email address for your receipt.";
     if (form.address.trim().length < 10) next.address = "Please enter your full delivery address.";
     if (!proof) next.proof = "Please upload a screenshot of your UPI payment.";

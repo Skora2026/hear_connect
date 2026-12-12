@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import api, { apiError } from "../api";
 import { useSite } from "../context/SiteContext.jsx";
-import { resolveClinicContact, whatsappHref } from "../format.js";
+import { CLINIC_NAME, resolveClinicContact, whatsappHref } from "../format.js";
+import { FeatureSectionWithCardGradient } from "../components/ui/FeatureSectionWithCardGradient.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 const EMPTY = { name: "", phone: "", email: "", message: "" };
@@ -43,7 +44,7 @@ export default function Contact() {
 
   usePageMeta(
     "Contact & directions",
-    "Call, email or message Hear Connect LLP in Greater Noida West to book a hearing test, a speech therapy session or a hearing aid fitting."
+    "Call, email or message Hear Connect Speech & Hearing Clinic in Greater Noida West to book a hearing test, a speech therapy session or a hearing aid fitting."
   );
 
   const [form, setForm] = useState(EMPTY);
@@ -122,54 +123,64 @@ export default function Contact() {
 
       <section className="section section--paper">
         <div className="wrap">
-          <div className="contact-quick">
-            <a className="contact-quick__card" href={contact.telUrl}>
-              <div className="contact-quick__top">
-                <span className="contact-quick__icon" aria-hidden="true">
-                  <Phone size={18} strokeWidth={1.7} />
-                </span>
-                <span className="contact-quick__tag">Call clinic</span>
-              </div>
-              <strong>{contact.phone}</strong>
-              <p>Speak with our front desk to pick the right appointment.</p>
-              <span className="contact-quick__action">
-                Call now <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            </a>
-
-            <a className="contact-quick__card" href={`mailto:${contact.email}`}>
-              <div className="contact-quick__top">
-                <span className="contact-quick__icon" aria-hidden="true">
-                  <Mail size={18} strokeWidth={1.7} />
-                </span>
-                <span className="contact-quick__tag">Email</span>
-              </div>
-              <strong>{contact.email}</strong>
-              <p>Share previous audiograms or device questions in writing.</p>
-              <span className="contact-quick__action">
-                Send email <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            </a>
-
-            <a
-              className="contact-quick__card"
-              href={contact.directionsUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <div className="contact-quick__top">
-                <span className="contact-quick__icon" aria-hidden="true">
-                  <MapPin size={18} strokeWidth={1.7} />
-                </span>
-                <span className="contact-quick__tag">Visit clinic</span>
-              </div>
-              <strong>202, Tower Lotus 1</strong>
-              <p>Aimnabad, Greater Noida West, Gautam Buddha Nagar 201306.</p>
-              <span className="contact-quick__action">
-                Open Maps <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            </a>
-          </div>
+          <FeatureSectionWithCardGradient
+            className="feature-grid--flush"
+            columns={3}
+            items={[
+              {
+                key: "call",
+                eyebrow: (
+                  <>
+                    <Phone size={13} strokeWidth={1.7} aria-hidden="true" /> Call clinic
+                  </>
+                ),
+                title: contact.phone,
+                description: "Speak with our front desk to pick the right appointment.",
+                action: (
+                  <>
+                    Call now <ArrowRight size={13} aria-hidden="true" />
+                  </>
+                ),
+                emphasis: true,
+                href: contact.telUrl,
+              },
+              {
+                key: "email",
+                eyebrow: (
+                  <>
+                    <Mail size={13} strokeWidth={1.7} aria-hidden="true" /> Email
+                  </>
+                ),
+                title: contact.email,
+                description: "Share previous audiograms or device questions in writing.",
+                action: (
+                  <>
+                    Send email <ArrowRight size={13} aria-hidden="true" />
+                  </>
+                ),
+                emphasis: true,
+                href: `mailto:${contact.email}`,
+              },
+              {
+                key: "visit",
+                eyebrow: (
+                  <>
+                    <MapPin size={13} strokeWidth={1.7} aria-hidden="true" /> Visit clinic
+                  </>
+                ),
+                title: "Shop No. 26, MB Plaza",
+                description: "Bisrakh, Near ACE Divino, Greater Noida West, Sector-1, Gautam Buddh Nagar (U.P.).",
+                action: (
+                  <>
+                    Open Maps <ArrowRight size={13} aria-hidden="true" />
+                  </>
+                ),
+                emphasis: true,
+                href: contact.directionsUrl,
+                external: true,
+              },
+            ]}
+          />
 
           <div className="contact-grid">
             <form className="contact-form" onSubmit={handleSubmit} noValidate>
@@ -201,7 +212,7 @@ export default function Contact() {
                   <input
                     value={form.phone}
                     onChange={(event) => update("phone", event.target.value)}
-                    placeholder="+91 87070 21975"
+                    placeholder="+91 92890 40953"
                     autoComplete="tel"
                   />
                   {errors.phone && <em className="field__error">{errors.phone}</em>}
@@ -252,7 +263,7 @@ export default function Contact() {
             <aside className="contact-side">
               <div className="contact-card">
                 <span className="eyebrow eyebrow--light">Clinic details</span>
-                <h2>{contact.legalName}</h2>
+                <h2>{CLINIC_NAME}</h2>
                 <ul className="contact-list">
                   <li>
                     <Phone size={17} aria-hidden="true" />

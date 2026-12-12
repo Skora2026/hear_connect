@@ -1,4 +1,5 @@
 {
+  "buildCommand": "VITE_DEMO_MODE=true npm run build",
   "rewrites": [
     {
       "source": "/((?!assets/|media/|favicon|apple-touch|og-hero|logo\\.svg|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",

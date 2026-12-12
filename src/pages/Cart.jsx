@@ -20,6 +20,7 @@ export default function Cart() {
     .filter(
       (product) =>
         product.category === "Accessories" &&
+        product.stock > 0 &&
         !isOnRequest(product) &&
         !lines.some((line) => line.id === product.id)
     )
@@ -45,8 +46,8 @@ export default function Cart() {
           <span className="eyebrow">Cart</span>
           <h1>Your cart is empty.</h1>
           <p>
-            Browse Unitron and Phonak hearing aids and the accessories that go with them — or send us
-            a message if you would like help choosing.
+            Browse hearing aids and the accessories that go with them — or send us a message if you
+            would like help choosing.
           </p>
           <div className="empty-state__actions">
             <Link className="button" to="/products">

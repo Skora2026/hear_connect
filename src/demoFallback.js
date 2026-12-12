@@ -1,4 +1,4 @@
-import { DEMO_PRODUCTS, DEMO_SERVICES, DEMO_SETTINGS } from "./demoData.js";
+import { DEMO_POSTS, DEMO_PRODUCTS, DEMO_SERVICES, DEMO_SETTINGS } from "./demoData.js";
 
 const DEMO_ORDERS_KEY = "hc_demo_orders";
 
@@ -59,6 +59,9 @@ function createDemoOrder(body) {
       throw demoError(400, "One of the products in your cart is unavailable.");
     }
     const price = Number(product.price) || 0;
+    if (price <= 0) {
+      throw demoError(400, `"${product.name}" is quoted at the clinic and cannot be ordered online.`);
+    }
     total += price * qty;
     items.push({ product_id: product.id, name: product.name, price, qty });
   }
@@ -99,7 +102,8 @@ function lookupDemoOrder(body) {
 }
 
 export async function handleDemoRequest(method, path, body) {
-  const cleanPath = String(path || "").split("?")[0];
+  const [cleanPath, queryString = ""] = String(path || "").split("?");
+  const query = new URLSearchParams(queryString);
 
   if (cleanPath.startsWith("/admin")) {
     throw demoError(404, "Clinic admin is only available on the live backend server.");
@@ -118,7 +122,35 @@ export async function handleDemoRequest(method, path, body) {
   }
 
   if (method === "GET" && cleanPath === "/services") {
-    return { data: DEMO_SERVICES, headers: new Headers() };
+    const category = query.get("category")?.trim();
+    const list = category && category !== "All"
+      ? DEMO_SERVICES.filter((entry) => entry.category === category)
+      : DEMO_SERVICES;
+    return { data: list, headers: new Headers() };
+  }
+
+  const serviceMatch = method === "GET" && cleanPath.match(/^\/services\/([^/]+)$/);
+  if (serviceMatch) {
+    const slug = decodeURIComponent(serviceMatch[1]);
+    const service = DEMO_SERVICES.find((entry) => entry.slug === slug);
+    if (!service) throw demoError(404, "Service not found");
+    return { data: service, headers: new Headers() };
+  }
+
+  if (method === "GET" && cleanPath === "/posts") {
+    const type = query.get("type")?.trim();
+    const list = type === "blog" || type === "page"
+      ? DEMO_POSTS.filter((entry) => entry.content_type === type)
+      : DEMO_POSTS;
+    return { data: list, headers: new Headers() };
+  }
+
+  const postMatch = method === "GET" && cleanPath.match(/^\/posts\/([^/]+)$/);
+  if (postMatch) {
+    const slug = decodeURIComponent(postMatch[1]);
+    const post = DEMO_POSTS.find((entry) => entry.slug === slug);
+    if (!post) throw demoError(404, "Article not found");
+    return { data: post, headers: new Headers() };
   }
 
   if (method === "GET" && cleanPath === "/settings") {

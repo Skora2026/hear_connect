@@ -4,7 +4,7 @@ export const CATEGORY_META = {
   "Hearing Aids": {
     icon: "ear",
     image: "/media/categories/hearing-aids.webp",
-    highlight: "Phonak & Unitron · RIC, BTE & Custom",
+    highlight: "RIC, BTE & custom shells",
     blurb:
       "Receiver-in-canal, power behind-the-ear and custom shells — programmed to your audiogram.",
     metaLine: "FROM ₹55,000 · FLEX:TRIAL AVAILABLE",
@@ -12,7 +12,7 @@ export const CATEGORY_META = {
   Accessories: {
     icon: "battery",
     image: "/media/categories/accessories.webp",
-    highlight: "Phonak Roger & TV Connector",
+    highlight: "Wireless microphones & TV streaming",
     blurb:
       "Roger microphones and TV streamers that send one voice, or the television, straight into your hearing aids.",
     metaLine: "FROM ₹17,500 · IN STOCK",

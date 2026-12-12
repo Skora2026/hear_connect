@@ -54,7 +54,7 @@ const PAGES = {
       },
       {
         heading: "Orders and pricing",
-        body: "Published Phonak and Unitron prices reflect June 2026 starting MRPs in Indian rupees (inclusive of taxes unless stated otherwise); models without published June 2026 MRPs remain quoted at fitting. We confirm technology level, stock and final amount after reviewing your order or audiogram.",
+        body: "Published prices reflect June 2026 starting MRPs in Indian rupees (inclusive of taxes unless stated otherwise); models without published June 2026 MRPs remain quoted at fitting. We confirm technology level, stock and final amount after reviewing your order or audiogram.",
       },
       {
         heading: "Payment",
@@ -62,7 +62,7 @@ const PAGES = {
       },
       {
         heading: "Fitting and trials",
-        body: "Hearing aids are fitted and programmed in clinic. Selected Unitron models carry a 7 to 14 day Flex:trial. The exact trial, warranty (2 to 4 years depending on technology level) and return terms for the model you choose are confirmed at your appointment.",
+        body: "Hearing aids are fitted and programmed in clinic. Selected models carry a 7 to 14 day Flex:trial. The exact trial, warranty (2 to 4 years depending on technology level) and return terms for the model you choose are confirmed at your appointment.",
       },
       {
         heading: "Medical advice",
@@ -99,7 +99,7 @@ const PAGES = {
       },
       {
         heading: "Accessory returns",
-        body: "Unused accessories (Roger microphones, TV streamers and sealed consumables) in their original packaging can be returned within 7 days of collection or delivery. Contact the clinic first so we can log the return.",
+        body: "Unused accessories (wireless microphones, TV streamers and sealed consumables) in their original packaging can be returned within 7 days of collection or delivery. Contact the clinic first so we can log the return.",
       },
       {
         heading: "Repairs and servicing",
@@ -111,7 +111,7 @@ const PAGES = {
 
 const FAQ_HIGHLIGHTS = [
   { label: "First step", value: "30-min assessment", note: "Otoscopy & pure-tone audiometry first" },
-  { label: "Home trial", value: "7–14 day Flex:trial", note: "Wear selected Unitron aids before committing" },
+  { label: "Home trial", value: "7–14 day Flex:trial", note: "Wear selected aids before committing" },
   { label: "Pricing clarity", value: "June 2026 MRPs", note: "Transparent starting rates in INR" },
 ];
 
@@ -122,7 +122,7 @@ const FAQS = [
   },
   {
     q: "Can I try a hearing aid before I commit?",
-    a: "We offer a Flex:trial of 7 to 14 days on selected Unitron models fitted in clinic. You wear the device in your daily routine and return for fine-tuning adjustments during the trial.",
+    a: "We offer a Flex:trial of 7 to 14 days on selected models fitted in clinic. You wear the device in your daily routine and return for fine-tuning adjustments during the trial.",
   },
   {
     q: "How does UPI payment work for online orders?",
@@ -134,11 +134,11 @@ const FAQS = [
   },
   {
     q: "What is included with the published June 2026 hearing aid prices?",
-    a: "Published Phonak and Unitron June 2026 starting MRPs cover the device (including charging case where specified for rechargeable units) inclusive of taxes, with clinic audiogram fitting and follow-up reviews handled by our team.",
+    a: "Published June 2026 starting MRPs cover the device (including charging case where specified for rechargeable units) inclusive of taxes, with clinic audiogram fitting and follow-up reviews handled by our team.",
   },
   {
-    q: "Can I buy Roger microphones or TV streamers without booking a new hearing aid?",
-    a: "Yes. Phonak Roger On 3, Roger Select 3 and TV Connector can be ordered directly for compatible hearing aids. Call or message us if you want us to verify compatibility or whether your current aid needs a Roger receiver.",
+    q: "Can I buy wireless microphones or TV streamers without booking a new hearing aid?",
+    a: "Yes. Wireless microphones and TV streamers can be ordered directly for compatible hearing aids. Call or message us if you want us to verify compatibility or whether your current aid needs a receiver.",
   },
 ];
 
@@ -203,7 +203,7 @@ export default function Legal({ page = "privacy" }) {
             <div className="legal-nav__help">
               <span className="eyebrow eyebrow--light">Talk to the clinic</span>
               <strong>Still have a question?</strong>
-              <p>Ask our audiologists about trial eligibility, Roger receivers or NCR delivery.</p>
+              <p>Ask our audiologists about trial eligibility, accessories or NCR delivery.</p>
               <Link to="/contact" className="legal-nav__btn">
                 Contact clinic <ArrowRight size={14} aria-hidden="true" />
               </Link>

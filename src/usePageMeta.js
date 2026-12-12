@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE_NAME = "Hear Connect LLP";
+const SITE_NAME = "Hear Connect Speech & Hearing Clinic";
 const DEFAULT_IMAGE = "/og-hero.jpg";
 
 function setMeta(attribute, name, content) {
@@ -26,10 +26,15 @@ function absoluteUrl(value) {
  * Sets the document title, description, canonical URL, optional robots directive and the
  * matching Open Graph/Twitter tags for the page that calls it.
  */
-export default function usePageMeta(title, description, image, { noindex = false } = {}) {
+export default function usePageMeta(
+  title,
+  description,
+  image,
+  { noindex = false, canonical: canonicalOverride = "", keywords = "" } = {}
+) {
   useEffect(() => {
     const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
-    const canonical = `${window.location.origin}${window.location.pathname}`;
+    const canonical = canonicalOverride || `${window.location.origin}${window.location.pathname}`;
     const imageUrl = absoluteUrl(image);
 
     document.title = fullTitle;
@@ -43,6 +48,12 @@ export default function usePageMeta(title, description, image, { noindex = false
       setMeta("name", "description", description);
       setMeta("property", "og:description", description);
       setMeta("name", "twitter:description", description);
+    }
+
+    if (keywords) {
+      setMeta("name", "keywords", keywords);
+    } else {
+      document.head.querySelector('meta[name="keywords"]')?.remove();
     }
 
     const existingRobots = document.head.querySelector('meta[name="robots"]');
@@ -60,5 +71,5 @@ export default function usePageMeta(title, description, image, { noindex = false
       }
       canonicalLink.setAttribute("href", canonical);
     }
-  }, [title, description, image, noindex]);
+  }, [title, description, image, noindex, canonicalOverride, keywords]);
 }

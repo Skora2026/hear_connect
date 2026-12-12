@@ -58,7 +58,7 @@ export default function ProductDetail() {
     product ? product.name : "Product",
     product
       ? String(product.description || "").replace(/\s+/g, " ").slice(0, 155) ||
-          `${product.name} from Hear Connect LLP.`
+          `${product.name} from Hear Connect Speech & Hearing Clinic.`
       : "Product details from Hear Connect Speech & Hearing Clinic.",
     product && hasRealImage(product) ? mediaUrl(product.image) : null,
     { noindex: !loading && !product }
@@ -317,6 +317,10 @@ export default function ProductDetail() {
               )}
             </div>
 
+            <p className="product-info__tax">
+              Fitted and programmed at our Greater Noida West clinic.
+            </p>
+
             {added && (
               <p className="notice notice--success">
                 Added to your cart.{" "}
@@ -392,7 +396,7 @@ export default function ProductDetail() {
                   Warranty &amp; returns <ChevronDown size={16} aria-hidden="true" />
                 </summary>
                 <p>
-                  Selected Unitron models carry a 7 to 14 day Flex:trial, and every hearing aid has
+                  Selected models carry a 7 to 14 day Flex:trial, and every hearing aid has
                   its manufacturer warranty. Ask us to explain the trial, warranty and return terms
                   for the exact model before you buy.
                 </p>

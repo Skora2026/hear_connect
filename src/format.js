@@ -36,15 +36,23 @@ export function directionsHref(mapLink, address) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address || "")}`;
 }
 
+/** The name the site shows everywhere except the legal pages. */
+export const CLINIC_NAME = "Hear Connect Speech & Hearing Clinic";
+
 export const CLINIC_DEFAULTS = {
   legalName: "HEAR CONNECT LLP",
   gstin: "09AASFH2536A1ZG",
   udyamNo: "UDYAM-UP-28-0161041",
-  phone: "+91 87070 21975",
-  email: "roshanimishra942@gmail.com",
+  contactName: "Abhishek Kumar Mishra",
+  contactTitle: "Audiologist & Speech Language Pathologist",
+  rciRegNo: "A87754",
+  upishaRegNo: "UP018",
+  phone: "+91 92890 40953",
+  email: "hearconnectllp@gmail.com",
   address:
-    "202, Tower Lotus 1, Aimnabad, Greater Noida West, Bisrakh, Gautam Buddha Nagar, Uttar Pradesh 201306",
-  mapLink: "https://www.google.com/maps?q=28.401373207827213,77.56694503051285",
+    "Shop No. 26, MB Plaza, Bisrakh, Near ACE Divino, Greater Noida West, Sector-1, Gautam Buddh Nagar (U.P.)",
+  mapLink:
+    "https://www.google.com/maps?q=Hear+Connect+Speech+%26+Hearing+Clinic,+Shop+No.+26,+MB+Plaza,+Bisrakh,+Greater+Noida+West,+Sector-1,+Gautam+Buddh+Nagar,+Uttar+Pradesh",
 };
 
 /** Resolve public clinic contact details with verified statutory defaults. */
@@ -55,9 +63,14 @@ export function resolveClinicContact(settings = {}) {
   const mapLink = settings.map_link || CLINIC_DEFAULTS.mapLink;
 
   return {
+    clinicName: CLINIC_NAME,
     legalName: settings.legal_name || CLINIC_DEFAULTS.legalName,
     gstin: settings.gstin || CLINIC_DEFAULTS.gstin,
     udyamNo: settings.udyam_no || CLINIC_DEFAULTS.udyamNo,
+    contactName: settings.contact_name || CLINIC_DEFAULTS.contactName,
+    contactTitle: settings.contact_title || CLINIC_DEFAULTS.contactTitle,
+    rciRegNo: settings.rci_reg_no || CLINIC_DEFAULTS.rciRegNo,
+    upishaRegNo: settings.upisha_reg_no || CLINIC_DEFAULTS.upishaRegNo,
     phone,
     email,
     address,

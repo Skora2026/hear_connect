@@ -211,7 +211,7 @@ export default function AdminProductForm() {
             <input
               value={form.brand}
               onChange={(event) => update("brand", event.target.value)}
-              placeholder="Unitron or Phonak"
+              placeholder="Brand name"
             />
           </label>
 

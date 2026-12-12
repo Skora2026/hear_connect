@@ -13,6 +13,8 @@
 @import "./styles/storefront/product.css";
 @import "./styles/storefront/cart-checkout.css";
 @import "./styles/storefront/clinic.css";
+@import "./styles/storefront/content.css";
+@import "./styles/storefront/dialog.css";
 @import "./styles/storefront/responsive.css";
 /* Last: the liquid glass layer restyles the partials above as one system. */
 @import "./styles/storefront/glass.css";

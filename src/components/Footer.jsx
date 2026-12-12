@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Globe, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { categoryHref } from "../catalog.js";
 import { useSite } from "../context/SiteContext.jsx";
-import { resolveClinicContact, whatsappHref } from "../format.js";
+import { CLINIC_NAME, resolveClinicContact, whatsappHref } from "../format.js";
 import BeamWordmarkFooter from "@/components/ui/beam-wordmark-footer";
 
 export default function Footer() {
@@ -68,7 +68,7 @@ export default function Footer() {
 
   const credits = [
     {
-      lead: "Clinic-fitted Unitron & Phonak aids · ",
+      lead: "Hearing tests & clinic-fitted aids · ",
       label: "Greater Noida West",
       href: contact.directionsUrl,
     },
@@ -104,6 +104,7 @@ export default function Footer() {
       links: [
         { label: "About the clinic", href: "/about" },
         { label: "Our services", href: "/services" },
+        { label: "Blog", href: "/blogs" },
         { label: "Book a hearing test", href: "/contact" },
         { label: "Contact & directions", href: "/contact" },
       ],
@@ -123,7 +124,7 @@ export default function Footer() {
     <BeamWordmarkFooter
       brand="Hear Connect"
       wordmark="Hear Connect"
-      company={settings.legal_name || "HEAR CONNECT LLP"}
+      company={CLINIC_NAME}
       year={year}
       socials={socials}
       credits={credits}

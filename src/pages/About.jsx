@@ -9,7 +9,10 @@ import {
   Users,
 } from "lucide-react";
 import { useSite } from "../context/SiteContext.jsx";
+import { CLINIC_NAME, resolveClinicContact } from "../format.js";
 import VideoBand from "../components/VideoBand.jsx";
+import { FeatureSectionWithCardGradient } from "../components/ui/FeatureSectionWithCardGradient.jsx";
+import GalleryCarousel from "../components/GalleryCarousel.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 const VALUES = [
@@ -21,7 +24,7 @@ const VALUES = [
   {
     icon: HeartHandshake,
     title: "Transparent pricing & ongoing care",
-    text: "Published Phonak and Unitron June 2026 starting MRPs, Flex:trial on selected models, plus reviews, cleaning and repairs handled in clinic.",
+    text: "Published June 2026 starting MRPs, Flex:trial on selected models, plus reviews, cleaning and repairs handled in clinic.",
   },
   {
     icon: Users,
@@ -37,17 +40,18 @@ const VALUES = [
 
 export default function About() {
   const { settings } = useSite();
-  const legalName = settings.legal_name || "HEAR CONNECT LLP";
+  const clinicName = CLINIC_NAME;
+  const contact = resolveClinicContact(settings);
   const udyamNo = settings.udyam_no || "UDYAM-UP-28-0161041";
 
   usePageMeta(
     "About the clinic",
-    "Hear Connect LLP is a speech and hearing clinic in Greater Noida West founded by Abhishek, offering diagnostic audiology, Unitron and Phonak hearing aid fitting, speech therapy and ear care."
+    "Hear Connect Speech & Hearing Clinic is a speech and hearing clinic in Greater Noida West led by Abhishek Kumar Mishra, offering diagnostic audiology, hearing aid fitting, speech therapy and ear care."
   );
 
   const facts = [
     { label: "Incorporated", value: "13 May 2025" },
-    { label: "LLPIN", value: "ACO-3389" },
+    { label: "Registration", value: "ACO-3389" },
     { label: "GSTIN", value: settings.gstin || "09AASFH2536A1ZG" },
     { label: "Udyam / MSME", value: udyamNo },
   ];
@@ -66,8 +70,8 @@ export default function About() {
       text: `Enterprise registration ${udyamNo} under Healthcare & Hospital Activities in Gautam Buddha Nagar, UP.`,
     },
     {
-      title: "Incorporated LLP",
-      text: "Registered with the Ministry of Corporate Affairs (LLPIN ACO-3389) under the LLP Act, 2008.",
+      title: "Registered entity",
+      text: "Registered with the Ministry of Corporate Affairs under registration ACO-3389.",
     },
   ];
 
@@ -83,9 +87,9 @@ export default function About() {
           <span className="eyebrow">About us</span>
           <h1>A clinic built around the audiogram, not the shelf.</h1>
           <p>
-            {legalName} is a speech and hearing clinic registered in Greater Noida West. We fit a
-            focused range of Unitron and Phonak devices — and service every one of them ourselves,
-            so nobody is left to work a hearing aid out alone.
+            {clinicName} is a speech and hearing clinic in Greater Noida West. We fit hearing aids
+            around the audiogram — and service every one of them ourselves, so nobody is left to
+            work a hearing aid out alone.
           </p>
         </div>
       </section>
@@ -109,12 +113,12 @@ export default function About() {
             <span className="eyebrow">Our story</span>
             <h2>New clinic, old-fashioned rule.</h2>
             <p>
-              {legalName} was incorporated on 13 May 2025. That is recent, and we would rather say
+              The clinic opened on 13 May 2025. That is recent, and we would rather say
               so plainly than borrow a history we do not have. What we built from day one is a
               clinical sequence: test first, explain the audiogram, then compare devices honestly.
             </p>
             <p>
-              Every Unitron and Phonak range on our site publishes its June 2026 starting MRP
+              Every hearing aid range on our site publishes its June 2026 starting MRP
               upfront, while exact technology levels, receivers and earmould couplings are tuned to
               your ears in clinic — backed by long-term servicing, cleaning and repairs under one
               roof.
@@ -139,20 +143,20 @@ export default function About() {
           <div className="founder-band__media">
             <img
               src="/media/brand/founder-abhishek.webp"
-              alt="Abhishek, Founder of Hear Connect"
+              alt="Abhishek Kumar Mishra, Founder of Hear Connect"
               width={960}
               height={1280}
               loading="lazy"
             />
             <div className="founder-band__caption">
-              <strong>Abhishek</strong>
-              <span>Founder · {legalName}</span>
+              <strong>Abhishek Kumar Mishra</strong>
+              <span>Audiologist &amp; Speech Language Pathologist</span>
             </div>
           </div>
 
           <div className="founder-band__copy">
             <span className="eyebrow">About the founder</span>
-            <h2>Meet Abhishek, the founder behind Hear Connect.</h2>
+            <h2>Meet Abhishek Kumar Mishra, the clinician behind Hear Connect.</h2>
             <p>
               Abhishek started Hear Connect in May 2025 in Greater Noida West to bridge an everyday
               gap patients run into: hearing aid retail moving faster than diagnostic care. Rather
@@ -160,10 +164,11 @@ export default function About() {
               and device fitting as one continuous practice.
             </p>
             <p>
-              Under DPIIT Startup India recognition (DIPP217026 in Healthcare &amp; Lifesciences and
-              Biomedical Medical Devices) and Udyam registration ({udyamNo}), Hear Connect works
-              directly with Sonova&apos;s Phonak and Unitron lines so every fitting stays accountable
-              long after day one.
+              He holds a BASLP from DSMNRU and is registered with the Rehabilitation Council of India
+              (RCI Reg. No. {contact.rciRegNo}) and UPISHA (Reg. No. {contact.upishaRegNo}). Under
+              DPIIT Startup India recognition (DIPP217026 in Healthcare &amp; Lifesciences and
+              Biomedical Medical Devices) and Udyam registration ({udyamNo}), every fitting is
+              trialled, documented and followed up inside the same clinic.
             </p>
             <div className="founder-band__facts">
               <div>
@@ -175,16 +180,20 @@ export default function About() {
                 <span>Startup India recognised</span>
               </div>
               <div>
-                <strong>Unitron &amp; Phonak</strong>
-                <span>Clinic-fitted &amp; serviced</span>
+                <strong>In house</strong>
+                <span>Fitting &amp; servicing</span>
               </div>
             </div>
-            <Link className="button button--ghost" to="/contact">
-              Book a clinic visit <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <div className="founder-band__actions">
+              <Link className="button button--ghost" to="/contact">
+                Book a clinic visit <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
+      <GalleryCarousel />
 
       <section className="section section--ink section--beam-glass">
         <div className="wrap">
@@ -194,19 +203,23 @@ export default function About() {
               <h2>Credentials you can check.</h2>
             </div>
           </div>
-          <div className="clinic-values">
-            {credentials.map((item) => (
-              <article key={item.title}>
-                <BadgeCheck size={22} aria-hidden="true" />
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
+          <FeatureSectionWithCardGradient
+            columns={4}
+            items={credentials.map((item, index) => ({
+              key: item.title,
+              eyebrow: (
+                <>
+                  <BadgeCheck size={13} aria-hidden="true" /> {String(index + 1).padStart(2, "0")}
+                </>
+              ),
+              title: item.title,
+              description: item.text,
+            }))}
+          />
           <p className="credentials-note">
             Registered office:{" "}
             {settings.address ||
-              "202, Tower Lotus 1, Aimnabad Greater Noida West, Gautam Buddha Nagar, UP 201306"}
+              "Shop No. 26, MB Plaza, Bisrakh, Near ACE Divino, Greater Noida West, Sector-1, Gautam Buddh Nagar (U.P.)"}
           </p>
         </div>
       </section>
@@ -215,21 +228,24 @@ export default function About() {
         <div className="wrap brand-band">
           <div>
             <span className="eyebrow">What we fit</span>
-            <h2>Authorised dealer for Unitron and Phonak.</h2>
+            <h2>Hearing aids we fit and stand behind.</h2>
             <p className="brand-band__text">
-              Both ranges come from Sonova, and both are fitted and programmed here rather than
-              shipped blind out of a warehouse. Your hearing aid is programmed directly to your
-              audiogram — and serviced by the same clinic whenever it needs a review or repair.
+              Every aid is fitted and programmed here rather than shipped blind out of a warehouse.
+              Your hearing aid is programmed directly to your audiogram — and serviced by the same
+              clinic whenever it needs a review or repair.
             </p>
             <ul className="check-list">
               <li>
-                <Check size={15} aria-hidden="true" /> Unitron Vivante and Smile platforms
+                <Check size={15} aria-hidden="true" /> Receiver-in-canal, behind-the-ear and custom
+                in-the-ear styles
               </li>
               <li>
-                <Check size={15} aria-hidden="true" /> Phonak Audéo Infinio, Naída Lumity and Virto Paradise
+                <Check size={15} aria-hidden="true" /> Rechargeable and battery options across the
+                range
               </li>
               <li>
-                <Check size={15} aria-hidden="true" /> Phonak Roger microphones and TV Connector
+                <Check size={15} aria-hidden="true" /> Wireless microphones, TV streamers and
+                everyday accessories
               </li>
             </ul>
             <Link className="button button--ghost" to="/products">
@@ -247,18 +263,18 @@ export default function About() {
                 decoding="async"
               />
               <div>
-                <span className="eyebrow eyebrow--light">Sonova clinic partner</span>
+                <span className="eyebrow eyebrow--light">In-clinic fitting</span>
                 <strong>Hear Connect</strong>
               </div>
             </div>
             <p className="brand-band__panel-copy">
-              Authorised in-clinic fitting, transparent June 2026 MRPs, and 2–4 year manufacturer
-              warranties across every Phonak and Unitron tier.
+              Every aid is fitted to the audiogram in clinic, at a published June 2026 starting MRP,
+              with a manufacturer warranty on every model we fit.
             </p>
             <div className="brand-band__tags">
-              <span>Unitron</span>
-              <span>Phonak</span>
-              <span>Roger Systems</span>
+              <span>RIC &amp; BTE</span>
+              <span>Custom shells</span>
+              <span>Accessories</span>
             </div>
           </div>
         </div>

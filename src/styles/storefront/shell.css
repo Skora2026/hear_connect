@@ -228,6 +228,39 @@
   flex: 0 0 auto;
 }
 
+/* The booking pill replaces the old search field. */
+.header__pill--book {
+  flex: 0 0 auto;
+  gap: 9px;
+  padding: 0 22px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.16s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.header__pill--book:hover {
+  transform: translateY(-1px);
+  color: var(--brand-dark);
+}
+
+.site-header.is-over-hero .header__pill--book {
+  color: #fff;
+}
+
+.site-header.is-over-hero .header__pill--book:hover {
+  color: #fff;
+}
+
+.mobile-nav__book {
+  width: 100%;
+  height: 52px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
 /* The cart is its own circle beside the search pill. */
 .header__pill--cart {
   flex: 0 0 auto;

@@ -107,9 +107,16 @@
   }
 
   .split-promo,
-  .clinic-band {
+  .clinic-band,
+  .visit-band {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .visit-foot {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
   }
 
   /* Stacked, the band's columns are divided by a rule, not a card. */
@@ -310,7 +317,7 @@
   }
 
   .service-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .legal-layout {
@@ -462,6 +469,10 @@
 @media (max-width: 720px) {
   .wrap {
     padding-inline: 20px;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
   }
 
   .announcement p span:not(:first-child) {

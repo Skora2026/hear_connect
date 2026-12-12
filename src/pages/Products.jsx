@@ -37,7 +37,7 @@ function inPriceBand(price, band) {
 export default function Products() {
   usePageMeta(
     "Shop",
-    "Unitron and Phonak hearing aids plus Roger microphones and TV streamers, fitted and programmed at Hear Connect LLP."
+    "Hearing aids plus wireless microphones and TV streamers, fitted and programmed at Hear Connect Speech & Hearing Clinic."
   );
 
   const { products, loading, error } = useCart();
@@ -155,9 +155,9 @@ export default function Products() {
           <span className="eyebrow">Shop all</span>
           <h1>Hearing care, chosen by our clinic.</h1>
           <p>
-            Unitron and Phonak hearing aids, plus the Roger microphones and TV streamer that go with
-            them. Models publish June 2026 starting MRPs, with exact technology levels confirmed
-            against your audiogram at fitting.
+            Hearing aids in receiver-in-canal, behind-the-ear and custom styles, plus the wireless
+            microphones and TV streamers that go with them. Models publish June 2026 starting MRPs,
+            with exact technology levels confirmed against your audiogram at fitting.
           </p>
         </div>
       </section>
@@ -339,7 +339,7 @@ export default function Products() {
                     type="search"
                     value={query}
                     onChange={(event) => setParam("q", event.target.value)}
-                    placeholder="Search hearing aids, Unitron, Phonak, Roger…"
+                    placeholder="Search hearing aids, styles, accessories…"
                     aria-label="Search products"
                   />
                 </label>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import api, { apiError, mediaUrl } from "../api";
+import AdminServiceEditor from "./AdminServiceEditor.jsx";
 
 export default function AdminServices() {
   const [services, setServices] = useState([]);
@@ -8,20 +8,16 @@ export default function AdminServices() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [query, setQuery] = useState("");
+  const [editorId, setEditorId] = useState(undefined);
 
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (location.state?.notice) {
-      setNotice(location.state.notice);
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location, navigate]);
+  async function loadServices() {
+    const { data } = await api.get("/admin/services");
+    setServices(data || []);
+  }
 
   useEffect(() => {
     let cancelled = false;
-
     api
       .get("/admin/services")
       .then(({ data }) => {
@@ -33,11 +29,20 @@ export default function AdminServices() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const visible = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return services;
+    return services.filter(
+      (service) =>
+        service.title.toLowerCase().includes(term) ||
+        (service.category || "").toLowerCase().includes(term)
+    );
+  }, [services, query]);
 
   async function handleDelete(service) {
     if (!window.confirm(`Delete "${service.title}"? This removes its image too.`)) return;
@@ -56,6 +61,23 @@ export default function AdminServices() {
     }
   }
 
+  async function handleSaved(saved, message) {
+    setEditorId(undefined);
+    setError("");
+    setNotice(message);
+    try {
+      await loadServices();
+    } catch {
+      // Keep the row from the save response even if the refresh fails.
+      setServices((current) => {
+        const exists = current.some((item) => item.id === saved.id);
+        return exists
+          ? current.map((item) => (item.id === saved.id ? saved : item))
+          : [...current, saved];
+      });
+    }
+  }
+
   return (
     <div className="admin-page">
       <header className="admin-page__header">
@@ -65,9 +87,9 @@ export default function AdminServices() {
             The assessment, therapy and ear-care services shown on the website.
           </p>
         </div>
-        <Link className="admin-button" to="/admin/services/new">
+        <button className="admin-button" type="button" onClick={() => setEditorId(null)}>
           Add service
-        </Link>
+        </button>
       </header>
 
       {notice && <div className="admin-alert admin-alert--success">{notice}</div>}
@@ -78,22 +100,34 @@ export default function AdminServices() {
       ) : services.length === 0 ? (
         <div className="admin-card admin-empty">
           <p>No services yet.</p>
-          <Link className="admin-button" to="/admin/services/new">
+          <button className="admin-button" type="button" onClick={() => setEditorId(null)}>
             Add your first service
-          </Link>
+          </button>
         </div>
       ) : (
         <div className="admin-card admin-table-wrap">
+          <div className="admin-toolbar">
+            <input
+              className="admin-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search services…"
+              type="search"
+            />
+            <span className="admin-muted">{visible.length} shown</span>
+          </div>
           <table className="admin-table">
             <thead>
               <tr>
                 <th>Service</th>
-                <th>Description</th>
+                <th>Category</th>
+                <th>Summary</th>
+                <th>Status</th>
                 <th aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
-              {services.map((service) => (
+              {visible.map((service) => (
                 <tr key={service.id}>
                   <td>
                     <div className="admin-product-cell">
@@ -102,17 +136,30 @@ export default function AdminServices() {
                       ) : (
                         <span className="admin-thumb-empty">No image</span>
                       )}
-                      <strong>{service.title}</strong>
+                      <div>
+                        <strong>{service.title}</strong>
+                        <small className="admin-muted">/services/{service.slug}</small>
+                      </div>
                     </div>
                   </td>
+                  <td>{service.category}</td>
                   <td>
-                    <span className="admin-clamp">{service.description || "—"}</span>
+                    <span className="admin-clamp">{service.summary || "—"}</span>
+                  </td>
+                  <td>
+                    <span className={service.is_active ? "admin-pill admin-pill--ok" : "admin-pill"}>
+                      {service.is_active ? "Live" : "Hidden"}
+                    </span>
                   </td>
                   <td>
                     <div className="admin-row-actions">
-                      <Link className="admin-link-button" to={`/admin/services/${service.id}`}>
+                      <button
+                        className="admin-link-button"
+                        type="button"
+                        onClick={() => setEditorId(service.id)}
+                      >
                         Edit
-                      </Link>
+                      </button>
                       <button
                         className="admin-link-button admin-link-button--danger"
                         type="button"
@@ -128,6 +175,14 @@ export default function AdminServices() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {editorId !== undefined && (
+        <AdminServiceEditor
+          serviceId={editorId}
+          onClose={() => setEditorId(undefined)}
+          onSaved={handleSaved}
+        />
       )}
     </div>
   );

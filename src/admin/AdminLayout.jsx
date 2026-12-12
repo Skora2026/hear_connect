@@ -11,6 +11,7 @@ const links = [
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/products", label: "Products" },
   { to: "/admin/services", label: "Services" },
+  { to: "/admin/blogs", label: "Blog" },
   { to: "/admin/settings", label: "Settings" },
   { to: "/admin/account", label: "Account" },
 ];

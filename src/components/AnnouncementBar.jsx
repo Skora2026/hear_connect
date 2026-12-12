@@ -5,9 +5,9 @@ export default function AnnouncementBar() {
     <div className="announcement">
       <div className="wrap announcement__inner">
         <p>
+          <span>Hearing tests, speech therapy &amp; ear care</span>
+          <span>Audiologists in Greater Noida West</span>
           <span>Fitting &amp; programming included</span>
-          <span>Flex:trial on selected models</span>
-          <span>Clinic pickup in Greater Noida West</span>
         </p>
         <Link to="/contact">
           Book a hearing test <span aria-hidden="true">→</span>

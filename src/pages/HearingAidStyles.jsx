@@ -44,7 +44,7 @@ const STYLES = [
   {
     name: "Completely-in-canal (CIC) and invisible (IIC)",
     tag: "As hidden as it gets",
-    text: "These sit deep in the canal and are all but invisible from the front. The trade-off is real: the smallest batteries, no manual controls, and more careful cleaning. Phonak's Virto P range also offers a titanium shell for a very slim canal fit.",
+    text: "These sit deep in the canal and are all but invisible from the front. The trade-off is real: the smallest batteries, no manual controls, and more careful cleaning. Some custom ranges also offer a titanium shell for a very slim canal fit.",
     suits: "Mild to moderate loss, in an ear canal that can take the shell.",
   },
 ];
@@ -59,7 +59,7 @@ const CHOOSING = [
 export default function HearingAidStyles() {
   usePageMeta(
     "Hearing aid styles explained",
-    "Behind-the-ear, receiver-in-canal and custom in-the-ear hearing aids compared — what each style suits, and how we choose between them at Hear Connect LLP."
+    "Behind-the-ear, receiver-in-canal and custom in-the-ear hearing aids compared — what each style suits, and how we choose between them at Hear Connect Speech & Hearing Clinic."
   );
 
   return (

@@ -55,7 +55,7 @@
   letter-spacing: -0.055em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.19);
+  color: rgba(255, 255, 255, 0.34);
   user-select: none;
   pointer-events: none;
 }
@@ -97,7 +97,9 @@
   bottom: -40px;
   z-index: 3;
   display: block;
+  /* Every cut-out is laid on the same canvas, so the stage matches it exactly. */
   height: min(94%, 640px);
+  aspect-ratio: 900 / 1400;
   transform: translateX(-50%) rotate(-8deg);
   filter: drop-shadow(0 34px 38px rgba(2, 20, 34, 0.44)) drop-shadow(0 8px 12px rgba(2, 20, 34, 0.2));
 }
@@ -115,15 +117,28 @@
   filter: blur(5px);
 }
 
+/* Slides stack in the stage and cross-fade, so the product changes without a jump. */
 .home-hero__product img {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
-  width: auto;
+  width: 100%;
   height: 100%;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition:
+    opacity 0.85s ease,
+    transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
-.home-hero__product:hover img {
+.home-hero__product img.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.home-hero__product:hover img.is-active {
   transform: scale(1.02);
 }
 
@@ -144,6 +159,17 @@
   margin: 0;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.8);
+}
+
+@keyframes hc-hero-feature {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .home-hero__feature > span {
@@ -169,16 +195,13 @@
     animation: hc-hero-rise 0.8s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
+  /* The caption remounts on each product change, so this replays as a swap. */
   .home-hero__feature {
-    animation: hc-hero-fade 0.7s 0.45s ease both;
+    animation: hc-hero-feature 0.6s 0.15s ease both;
   }
 
   .home-hero__product {
     animation: hc-hero-fade 0.9s 0.05s ease backwards;
-  }
-
-  .home-hero__product img {
-    animation: hc-hero-lift 1s 0.05s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 }
 
@@ -210,15 +233,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes hc-hero-lift {
-  from {
-    transform: translateY(26px) scale(0.97);
-  }
-  to {
-    transform: none;
   }
 }
 
@@ -1223,6 +1237,400 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* ---------- Visit the clinic ---------- */
+
+.visit-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.visit-band__copy h2 {
+  margin: 10px 0 0;
+  font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+}
+
+.visit-band__list {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit-band__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.visit-band__list svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.visit-band__list a {
+  color: #fff;
+}
+
+.visit-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Visit the clinic: orange CTA card, same card as the footer ---------- */
+
+.visit-cta__list {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit-cta__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(25, 10, 0, 0.84);
+}
+
+.visit-cta__list svg {
+  flex: none;
+  margin-top: 2px;
+  color: rgba(25, 10, 0, 0.7);
+}
+
+.visit-cta__list a {
+  color: #160800;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.visit-cta__actions {
+  justify-content: flex-end;
+}
+
+/* The card keeps its dark ink text inside the dark band. */
+.section--ink .visit-cta h2 {
+  color: #160800;
+}
+
+.section--ink .visit-cta p,
+.section--ink .visit-cta__list li {
+  color: rgba(25, 10, 0, 0.84);
+}
+
+.section--ink .visit-cta__list a {
+  color: #160800;
+}
+
+.section--ink .visit-cta .footer-cta-card__btn--primary {
+  color: #fff;
+}
+
+.section--ink .visit-cta .footer-cta-card__btn--secondary {
+  color: #160800;
+  border-color: rgba(25, 10, 0, 0.24);
+}
+
+@media (max-width: 900px) {
+  .visit-cta__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .visit-cta__actions .footer-cta-card__btn {
+    flex: 1 1 200px;
+  }
+}
+
+/* ---------- First visit: horizontal scroll timeline ---------- */
+
+.htl {
+  --htl-gutter: max(24px, calc((100vw - var(--container)) / 2 + 24px));
+  --htl-gap: clamp(26px, 4.4vw, 88px);
+  position: relative;
+  padding-block: 0;
+}
+
+.htl__pinned {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: calc(var(--header-h) + 26px) 0 30px;
+}
+
+.htl__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 40px;
+}
+
+.htl__head h2 {
+  max-width: 20ch;
+  margin: 8px 0 0;
+  font-size: clamp(1.7rem, 2.9vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.htl__viewport {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  margin-top: clamp(24px, 4.2vh, 48px);
+}
+
+.htl__track {
+  --htl-line: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--htl-gap);
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--htl-gutter);
+  list-style: none;
+}
+
+/* Two rails: a quiet full-length track, and an accent line that draws from the
+   first step to the last as the section scrolls. */
+.htl__track::before,
+.htl__track::after {
+  content: "";
+  position: absolute;
+  left: var(--htl-gutter);
+  right: var(--htl-gutter);
+  bottom: 54px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+}
+
+.htl__track::before {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.htl__track::after {
+  background: linear-gradient(90deg, rgba(254, 146, 37, 0.5), var(--accent));
+  transform: scaleX(var(--htl-line));
+  transform-origin: left center;
+}
+
+.htl__item {
+  position: relative;
+  flex: 0 0 clamp(250px, 40vw, 520px);
+  padding-bottom: 96px;
+}
+
+.htl__dot {
+  position: absolute;
+  left: -6px;
+  bottom: 48px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px rgba(254, 146, 37, 0.16), 0 0 18px rgba(254, 146, 37, 0.45);
+}
+
+.htl__stem {
+  position: absolute;
+  left: -1px;
+  bottom: 54px;
+  width: 2px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to top, var(--accent), rgba(254, 146, 37, 0.24));
+}
+
+.htl__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: clamp(220px, 30vh, 300px);
+  padding: 22px 24px 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* A large, quiet step number fills the top of the card, under the meta row. */
+.htl__ghost {
+  position: absolute;
+  top: 48px;
+  right: 18px;
+  font-family: var(--mono);
+  font-size: clamp(2.6rem, 3.4vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.htl__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+.htl__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+}
+
+.htl__step svg {
+  color: var(--accent);
+}
+
+.htl__step small {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.htl__time {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.htl__card h3 {
+  /* Title and copy sit at the foot of the card, close to the rail. */
+  margin: auto 0 0;
+  font-size: clamp(1.22rem, 1.5vw, 1.42rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.section--ink .htl__card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.htl__foot {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* Below the pin breakpoint, and for visitors who ask for less motion, the
+   same track is a plain sideways scroller: every step stays reachable. */
+@media (max-width: 999px), (prefers-reduced-motion: reduce) {
+  .htl__pinned {
+    position: static;
+    height: auto;
+    padding: 68px 0 40px;
+  }
+
+  .htl__viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--htl-gutter);
+    scrollbar-width: none;
+    margin-top: 30px;
+  }
+
+  .htl__track {
+    --htl-line: 1;
+  }
+
+  .htl__item {
+    flex-basis: min(78vw, 360px);
+    scroll-snap-align: start;
+  }
+}
+
+.visit-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: end;
+  margin-top: 8px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.visit-foot__label {
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.visit-foot__bring ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit-foot__bring li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.visit-foot__bring svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.visit-foot__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Range links ---------- */
+
+.range-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 26px;
+  margin-top: 28px;
 }
 
 /* ---------- Merged Footer Orange CTA Card ---------- */

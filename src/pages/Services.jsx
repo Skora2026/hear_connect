@@ -1,89 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  Ear,
-  HeartPulse,
-  MessageSquare,
-  Phone,
-  Stethoscope,
-} from "lucide-react";
+import { ArrowRight, Check, Phone } from "lucide-react";
 import api, { apiError, mediaUrl } from "../api";
 import { useSite } from "../context/SiteContext.jsx";
 import { resolveClinicContact } from "../format.js";
+import { resolveServiceVisual, VISIT_STEPS } from "../clinicContent.js";
 import usePageMeta from "../usePageMeta.js";
-
-const SERVICE_VISUALS = [
-  {
-    match: /audiometry|assessment|diagnostic/i,
-    icon: Ear,
-    image: "/media/services/hearing-assessment.webp",
-    kicker: "Diagnostic audiology",
-    highlight: "Written audiogram & summary included",
-    metaLine: "30–60 min clinic visit",
-  },
-  {
-    match: /speech|language|therapy/i,
-    icon: MessageSquare,
-    image: "/media/services/speech-therapy.webp",
-    kicker: "Speech & language",
-    highlight: "One-to-one with home practice plans",
-    metaLine: "Children & adults",
-  },
-  {
-    match: /fitting|repair|servicing/i,
-    icon: Stethoscope,
-    image: "/media/services/fitting-repair.webp",
-    kicker: "Fitting & servicing",
-    highlight: "Unitron & Phonak matched to audiogram",
-    metaLine: "Trial & in-house repair",
-  },
-  {
-    match: /tinnitus|wax|ear care/i,
-    icon: HeartPulse,
-    image: "/media/services/tinnitus-ear-care.webp",
-    kicker: "Tinnitus & ear care",
-    highlight: "Safe ear care & ringing management",
-    metaLine: "Specialist consultation",
-  },
-];
-
-function resolveServiceVisual(service, index) {
-  const title = String(service?.title || "");
-  const matched =
-    SERVICE_VISUALS.find((entry) => entry.match.test(title)) ||
-    SERVICE_VISUALS[index % SERVICE_VISUALS.length];
-
-  return {
-    ...matched,
-    image: service?.image ? mediaUrl(service.image) : matched.image,
-  };
-}
-
-const VISIT_STEPS = [
-  {
-    title: "Talk to us first",
-    text: "Tell us what you have noticed — missed words, ringing, a child not speaking yet. We book the right assessment, not the longest one.",
-  },
-  {
-    title: "The assessment",
-    text: "30 to 60 minutes in a sound-treated room, including otoscopy and pure-tone audiometry. Speech evaluations are play-based for children.",
-  },
-  {
-    title: "Results explained",
-    text: "You see the audiogram or report on the screen and leave with a printed copy and a plain-language summary.",
-  },
-  {
-    title: "A plan and a review",
-    text: "Therapy schedule, hearing aid trial or a simple watch-and-review date — plus a follow-up call from your specialist.",
-  },
-];
 
 export default function Services() {
   usePageMeta(
     "Services",
-    "Hearing assessment and audiometry, speech and language therapy, Unitron and Phonak hearing aid fitting and repair, plus tinnitus and ear care at Hear Connect LLP, Greater Noida West."
+    "Hearing assessment and audiometry, speech and language therapy, hearing aid fitting and repair, plus tinnitus and ear care at Hear Connect Speech & Hearing Clinic, Greater Noida West."
   );
 
   const { settings } = useSite();
@@ -91,6 +18,7 @@ export default function Services() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [category, setCategory] = useState("All");
 
   useEffect(() => {
     let cancelled = false;
@@ -111,6 +39,22 @@ export default function Services() {
       cancelled = true;
     };
   }, []);
+
+  const categories = useMemo(() => {
+    const seen = new Set();
+    services.forEach((service) => {
+      if (service.category) seen.add(service.category);
+    });
+    return ["All", ...seen];
+  }, [services]);
+
+  const visible = useMemo(
+    () =>
+      category === "All"
+        ? services
+        : services.filter((service) => service.category === category),
+    [services, category]
+  );
 
   return (
     <>
@@ -152,53 +96,65 @@ export default function Services() {
           )}
 
           {!loading && !error && services.length > 0 && (
-            <div className="service-grid">
-              {services.map((service, index) => {
-                const visual = resolveServiceVisual(service, index);
-                const Icon = visual.icon;
-                const stepNum = String(index + 1).padStart(2, "0");
+            <>
+              {categories.length > 2 && (
+                <div className="content-filters" role="group" aria-label="Filter services">
+                  {categories.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={category === item ? "is-active" : ""}
+                      aria-pressed={category === item}
+                      onClick={() => setCategory(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-                return (
-                  <Link className="service-card" key={service.id} to="/contact">
-                    <img
-                      className="service-card__bg"
-                      src={visual.image}
-                      alt=""
-                      loading="lazy"
-                      width={960}
-                      height={960}
-                    />
+              <div className="content-grid">
+                {visible.map((service, index) => {
+                  const visual = resolveServiceVisual(service, index);
+                  const image = service.image ? mediaUrl(service.image) : visual.image;
 
-                    <div className="service-card__scrim" aria-hidden="true" />
-                    <div className="service-card__hover-grad" aria-hidden="true" />
-
-                    <div className="service-card__top">
-                      <h2>{service.title}</h2>
-                      <span className="service-card__badge" aria-hidden="true">
-                        <Icon size={16} strokeWidth={1.75} />
-                        <small>{stepNum}</small>
-                      </span>
-                    </div>
-
-                    <div className="service-card__panel">
-                      <span className="service-card__kicker">
-                        ← {stepNum} · {visual.kicker.toUpperCase()}
-                      </span>
-                      <div className="service-card__summary">
-                        <strong>{visual.highlight}</strong>
-                        <p>{service.description}</p>
-                      </div>
-                      <div className="service-card__foot">
-                        <span className="service-card__meta">{visual.metaLine}</span>
-                        <span className="service-card__more">
-                          Book this service <ArrowRight size={14} aria-hidden="true" />
+                  return (
+                    <Link
+                      className="content-card content-card--service"
+                      key={service.id}
+                      to={`/services/${service.slug}`}
+                    >
+                      <div className="content-card__media">
+                        <img
+                          src={image}
+                          alt={service.image_alt || service.title}
+                          loading="lazy"
+                          width={1400}
+                          height={1050}
+                        />
+                        <span className="content-card__badge">
+                          {service.category || visual.kicker}
                         </span>
                       </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+                      <div className="content-card__body">
+                        <h3 className="content-card__title">{service.title}</h3>
+                        <p className="content-card__text">
+                          {service.summary || service.description}
+                        </p>
+                        <div className="content-card__foot">
+                          <span className="content-card__meta">
+                            {service.price_note || visual.metaLine}
+                          </span>
+                          <span className="content-card__more">
+                            View service <ArrowRight size={14} aria-hidden="true" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       </section>
@@ -245,9 +201,9 @@ export default function Services() {
             <span className="eyebrow">Care continuity</span>
             <h2>Built around your audiogram — not a sales target.</h2>
             <p>
-              Whether you come in for pure-tone audiometry, paediatric speech therapy, or a Unitron
-              or Phonak fitting, you leave with clear findings and one clinical team handling every
-              review and repair.
+              Whether you come in for pure-tone audiometry, paediatric speech therapy, or a hearing
+              aid fitting, you leave with clear findings and one clinical team handling every review
+              and repair.
             </p>
             <ul className="check-list">
               <li>
@@ -259,8 +215,7 @@ export default function Services() {
                 assessment
               </li>
               <li>
-                <Check size={15} aria-hidden="true" /> Unitron and Phonak ranges fitted and serviced
-                in house
+                <Check size={15} aria-hidden="true" /> Hearing aids fitted and serviced in house
               </li>
             </ul>
             <Link className="button button--ghost" to="/products">

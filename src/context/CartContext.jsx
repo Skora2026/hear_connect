@@ -32,7 +32,20 @@ export function CartProvider({ children }) {
     const promise = api
       .get("/products")
       .then(({ data }) => {
-        setProducts(data || []);
+        const list = data || [];
+        setProducts(list);
+        if (list.length > 0) {
+          const byId = new Map(list.map((product) => [product.id, product]));
+          setItems((current) =>
+            current
+              .map((item) => {
+                const product = byId.get(item.id);
+                if (!product || product.stock < 1 || !(Number(product.price) > 0)) return null;
+                return { ...item, qty: Math.min(item.qty, product.stock, 20) };
+              })
+              .filter(Boolean)
+          );
+        }
         setError("");
         lastFetchedAt.current = Date.now();
       })
@@ -73,9 +86,9 @@ export function CartProvider({ children }) {
     for (const item of items) {
       const product = productById.get(item.id);
       if (!product) continue;
-      const qty = Math.min(item.qty, Math.max(product.stock, 0));
-      if (qty < 1) continue;
       const price = Number(product.price) || 0;
+      const qty = Math.min(item.qty, Math.max(product.stock, 0));
+      if (qty < 1 || price <= 0) continue;
       result.push({ ...item, qty, product, price, lineTotal: price * qty });
     }
     return result;
@@ -88,17 +101,19 @@ export function CartProvider({ children }) {
     const id = Number(productId);
     const product = productById.get(id);
     if (!product) refreshProducts();
+    if (product && (product.stock < 1 || !(Number(product.price) > 0))) return;
+    const requestedQty = Math.max(1, Number(quantity) || 1);
     setItems((current) => {
+      const limit = product ? Math.min(product.stock, 20) : 20;
       const existing = current.find((item) => item.id === id);
       if (existing) {
-        const limit = product ? Math.max(1, product.stock) : 99;
         return current.map((item) =>
           item.id === id
-            ? { ...item, qty: Math.min(item.qty + quantity, limit, 20) }
+            ? { ...item, qty: Math.min(item.qty + requestedQty, limit) }
             : item
         );
       }
-      return [...current, { id, qty: Math.min(quantity, 20) }];
+      return [...current, { id, qty: Math.min(requestedQty, limit) }];
     });
   }
 

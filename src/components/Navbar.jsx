@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { CalendarCheck, Menu, ShoppingBag, X } from "lucide-react";
 import { useSite } from "../context/SiteContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { categoryHref } from "../catalog.js";
 import { telHref } from "../format.js";
 import BrandLogo from "./BrandLogo.jsx";
+import ConsultationDialog from "./ConsultationDialog.jsx";
 import LiquidGlassContourNavigation from "./ui/liquid-glass-contour-navigation.jsx";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home", href: "/" },
-  { id: "shop", label: "Shop", href: "/products" },
-  { id: "about", label: "About", href: "/about" },
   { id: "services", label: "Services", href: "/services" },
+  { id: "shop", label: "Shop", href: "/products" },
+  { id: "blogs", label: "Blog", href: "/blogs" },
+  { id: "about", label: "About", href: "/about" },
   { id: "contact", label: "Contact", href: "/contact" },
 ];
 
@@ -25,6 +27,7 @@ const SHOP_LINKS = [
 const CLINIC_LINKS = [
   { label: "About the clinic", to: "/about" },
   { label: "Our services", to: "/services" },
+  { label: "Blog", to: "/blogs" },
   { label: "Hearing aid styles", to: "/hearing-aid-styles" },
   { label: "Book a hearing test", to: "/contact" },
 ];
@@ -34,14 +37,14 @@ export default function Navbar() {
   const { count, openCart } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(false);
-  const [query, setQuery] = useState("");
+  const [bookOpen, setBookOpen] = useState(false);
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
   const panelRef = useRef(null);
+  const bookButtonRef = useRef(null);
 
   const headerHeightRef = useRef(76);
   const scrolledRef = useRef(false);
@@ -135,16 +138,20 @@ export default function Navbar() {
     if (p === "/") return "home";
     if (p.startsWith("/products")) return "shop";
     if (p.startsWith("/services")) return "services";
+    if (p.startsWith("/blogs")) return "blogs";
     if (p.startsWith("/about")) return "about";
     if (p.startsWith("/contact")) return "contact";
     return undefined;
   })();
 
-  function submitSearch(event) {
-    event.preventDefault();
-    const value = query.trim();
-    navigate(value ? `/products?q=${encodeURIComponent(value)}` : "/products");
+  function openBooking() {
     setOpen(false);
+    setBookOpen(true);
+  }
+
+  function closeBooking() {
+    setBookOpen(false);
+    bookButtonRef.current?.focus();
   }
 
   const headerClasses = [
@@ -208,16 +215,15 @@ export default function Navbar() {
         </div>
 
         <div className="header__actions">
-          <form className="header__pill header__pill--search header__search" role="search" onSubmit={submitSearch}>
-            <Search size={16} strokeWidth={1.8} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search the shop"
-              aria-label="Search products"
-            />
-          </form>
+          <button
+            ref={bookButtonRef}
+            className="header__pill header__pill--book"
+            type="button"
+            onClick={openBooking}
+          >
+            <CalendarCheck size={17} strokeWidth={1.8} aria-hidden="true" />
+            <span>Book a consultation</span>
+          </button>
 
           <button
             className="header__pill header__pill--cart header__cart"
@@ -233,16 +239,14 @@ export default function Navbar() {
 
       <div className={open ? "mobile-nav is-open" : "mobile-nav"} ref={panelRef}>
         <div className="wrap mobile-nav__inner">
-          <form className="mobile-nav__search" role="search" onSubmit={submitSearch}>
-            <Search size={17} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search hearing aids, accessories…"
-              aria-label="Search products"
-            />
-          </form>
+          <button
+            className="header__pill header__pill--book mobile-nav__book"
+            type="button"
+            onClick={openBooking}
+          >
+            <CalendarCheck size={17} strokeWidth={1.8} aria-hidden="true" />
+            <span>Book a consultation</span>
+          </button>
 
           <div className="mobile-nav__group">
             <span className="mobile-nav__label">Shop</span>
@@ -268,11 +272,10 @@ export default function Navbar() {
             </a>
           )}
 
-          <Link className="button button--block" to="/contact">
-            Book a hearing test
-          </Link>
         </div>
       </div>
+
+      <ConsultationDialog open={bookOpen} onClose={closeBooking} />
     </header>
   );
 }
