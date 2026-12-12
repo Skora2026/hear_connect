@@ -11,10 +11,10 @@ import LiquidGlassContourNavigation from "./ui/liquid-glass-contour-navigation.j
 
 const NAV_ITEMS = [
   { id: "home", label: "Home", href: "/" },
+  { id: "about", label: "About", href: "/about" },
   { id: "services", label: "Services", href: "/services" },
   { id: "shop", label: "Shop", href: "/products" },
   { id: "blogs", label: "Blog", href: "/blogs" },
-  { id: "about", label: "About", href: "/about" },
   { id: "contact", label: "Contact", href: "/contact" },
 ];
 
