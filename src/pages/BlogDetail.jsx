@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import api, { apiError, mediaUrl } from "../api";
+import { useSite } from "../context/SiteContext.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 export default function BlogDetail() {
   const { slug } = useParams();
+  const { openConsultation } = useSite();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -130,9 +132,9 @@ export default function BlogDetail() {
               clinic can help you decide the next step.
             </p>
             <div className="detail-aside__actions">
-              <Link className="button" to="/contact">
+              <button className="button" type="button" onClick={() => openConsultation()}>
                 Book an appointment <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+              </button>
               <Link className="button button--ghost" to="/services">
                 Explore services <ArrowRight size={15} aria-hidden="true" />
               </Link>

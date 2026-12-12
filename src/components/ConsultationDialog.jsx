@@ -1,33 +1,54 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, CheckCircle2, Phone, X } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Stethoscope,
+  X,
+} from "lucide-react";
 import api, { apiError } from "../api.js";
 import { useSite } from "../context/SiteContext.jsx";
 import { resolveClinicContact } from "../format.js";
+
+const DEFAULT_SERVICE = "Hearing assessment & audiometry";
+
+const SERVICES = [
+  { id: "Hearing assessment & audiometry", label: "Hearing test" },
+  { id: "Speech & language therapy", label: "Speech therapy" },
+  { id: "Hearing aid fitting & repair", label: "Fitting & repair" },
+  { id: "Tinnitus & ear care", label: "Tinnitus & ear care" },
+  { id: "Not sure yet", label: "Not sure yet" },
+];
 
 const EMPTY = {
   name: "",
   phone: "",
   email: "",
-  service: "Hearing assessment & audiometry",
+  service: DEFAULT_SERVICE,
   preferred: "",
   message: "",
 };
 
-// The four services the clinic lists, plus an open option.
-const SERVICES = [
-  "Hearing assessment & audiometry",
-  "Speech & language therapy",
-  "Hearing aid fitting & repair",
-  "Tinnitus & ear care",
-  "Not sure yet",
+const TRUST_POINTS = [
+  { icon: Clock, text: "Same-working-day callback" },
+  { icon: Stethoscope, text: "Audiogram & assessment first" },
+  { icon: ShieldCheck, text: "RCI & UPISHA registered care" },
 ];
 
 /**
- * Booking overlay opened from the header. It posts to the same contact endpoint
- * as the Contact page, so one inbox receives every request.
+ * Premium clinic consultation overlay shared across every booking CTA.
+ * Posts to /contact so one inbox receives every booking request.
  */
-export default function ConsultationDialog({ open, onClose }) {
+export default function ConsultationDialog({
+  open,
+  onClose,
+  initialService = "",
+  initialNote = "",
+}) {
   const { settings } = useSite();
   const contact = resolveClinicContact(settings);
   const [form, setForm] = useState(EMPTY);
@@ -42,23 +63,24 @@ export default function ConsultationDialog({ open, onClose }) {
     onCloseRef.current = onClose;
   });
 
-  // Start each visit with a clean form.
   useEffect(() => {
     if (!open) return;
-    setForm(EMPTY);
+    const validService = SERVICES.some((entry) => entry.id === initialService)
+      ? initialService
+      : DEFAULT_SERVICE;
+    setForm({ ...EMPTY, service: validService, message: initialNote || "" });
     setErrors({});
     setError("");
     setSent(false);
     setSending(false);
-  }, [open]);
+  }, [open, initialService, initialNote]);
 
-  // Lock the page, move focus into the panel, and keep Tab inside it.
   useEffect(() => {
     if (!open) return undefined;
 
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    panelRef.current?.querySelector("input, select, textarea")?.focus();
+    panelRef.current?.querySelector("input, textarea, button")?.focus();
 
     function onKeyDown(event) {
       if (event.key === "Escape") {
@@ -99,12 +121,13 @@ export default function ConsultationDialog({ open, onClose }) {
 
   function validate() {
     const next = {};
-    if (form.name.trim().length < 2) next.name = "Please tell us your name.";
-    if (!/^[0-9+\-() ]{6,20}$/.test(form.phone.trim())) {
-      next.phone = "Enter a phone number we can call back on.";
+    const trimmedPhone = form.phone.trim();
+    if (form.name.trim().length < 2) next.name = "Please enter your name.";
+    if (!/^[0-9+\-() ]{6,20}$/.test(trimmedPhone) || trimmedPhone.replace(/\D/g, "").length < 6) {
+      next.phone = "Enter a valid phone number we can call.";
     }
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = "That email address does not look right.";
+      next.email = "Enter a valid email address.";
     }
     return next;
   }
@@ -156,15 +179,46 @@ export default function ConsultationDialog({ open, onClose }) {
         aria-modal="true"
         aria-labelledby="consult-title"
       >
-        <div className="consult__head">
-          <div>
-            <span className="eyebrow">Book a consultation</span>
-            <h2 id="consult-title">Tell us what you are noticing.</h2>
+        <aside className="consult__aside">
+          <div className="consult__aside-top">
+            <span className="consult__pill">Greater Noida West</span>
+            <h2 id="consult-title">Book your clinic consultation.</h2>
             <p>
-              Send a short request and the clinic will call you back to fix a time. No payment is
-              taken here.
+              Every visit begins with listening and testing before any device or therapy plan is
+              recommended.
             </p>
           </div>
+
+          <ul className="consult__trust">
+            {TRUST_POINTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.text}>
+                  <span className="consult__trust-icon" aria-hidden="true">
+                    <Icon size={15} strokeWidth={1.85} />
+                  </span>
+                  <span>{item.text}</span>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="consult__clinic">
+            <a className="consult__call" href={contact.telUrl}>
+              <Phone size={15} aria-hidden="true" />
+              <span>
+                <small>Prefer to call now?</small>
+                <strong>{contact.phone}</strong>
+              </span>
+            </a>
+            <p className="consult__address">
+              <MapPin size={13} aria-hidden="true" />
+              <span>MB Plaza, Bisrakh, Near ACE Divino</span>
+            </p>
+          </div>
+        </aside>
+
+        <div className="consult__main">
           <button
             className="consult__close"
             type="button"
@@ -173,117 +227,139 @@ export default function ConsultationDialog({ open, onClose }) {
           >
             <X size={18} aria-hidden="true" />
           </button>
-        </div>
 
-        {sent ? (
-          <div className="consult__done">
-            <span className="consult__done-icon" aria-hidden="true">
-              <CheckCircle2 size={22} />
-            </span>
-            <h3>Thank you. Your request is with the clinic.</h3>
-            <p>
-              We reply the same working day. If it is urgent, call {contact.phone} and we will help
-              straight away.
-            </p>
-            <div className="consult__done-actions">
-              <a className="button" href={contact.telUrl}>
-                <Phone size={15} aria-hidden="true" /> Call the clinic
-              </a>
-              <button className="button button--ghost" type="button" onClick={onClose}>
-                Close
-              </button>
-            </div>
-          </div>
-        ) : (
-          <form className="consult__form" onSubmit={handleSubmit} noValidate>
-            <div className="field-grid">
-              <label className="field">
-                <span>Name *</span>
-                <input
-                  value={form.name}
-                  onChange={(event) => update("name", event.target.value)}
-                  placeholder="Your full name"
-                  autoComplete="name"
-                />
-                {errors.name && <em className="field__error">{errors.name}</em>}
-              </label>
+          {sent ? (
+            <div className="consult__done">
+              <span className="consult__done-icon" aria-hidden="true">
+                <CheckCircle2 size={24} strokeWidth={1.8} />
+              </span>
+              <h3>Request received by the clinic.</h3>
+              <p>
+                Thank you, <strong>{form.name.trim()}</strong>. Our clinic team will call{" "}
+                <strong>{form.phone.trim()}</strong> the same working day to confirm your slot.
+              </p>
 
-              <label className="field">
-                <span>Phone *</span>
-                <input
-                  value={form.phone}
-                  onChange={(event) => update("phone", event.target.value)}
-                  placeholder="+91 92890 40953"
-                  autoComplete="tel"
-                />
-                {errors.phone && <em className="field__error">{errors.phone}</em>}
-              </label>
-            </div>
+              <dl className="consult__recap">
+                <div>
+                  <dt>Visit type</dt>
+                  <dd>{form.service}</dd>
+                </div>
+                {form.preferred.trim() && (
+                  <div>
+                    <dt>Preferred slot</dt>
+                    <dd>{form.preferred.trim()}</dd>
+                  </div>
+                )}
+              </dl>
 
-            <label className="field">
-              <span>Email</span>
-              <input
-                value={form.email}
-                onChange={(event) => update("email", event.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-              />
-              {errors.email && <em className="field__error">{errors.email}</em>}
-            </label>
-
-            <div className="field-grid">
-              <label className="field">
-                <span>What do you need?</span>
-                <select
-                  value={form.service}
-                  onChange={(event) => update("service", event.target.value)}
-                >
-                  {SERVICES.map((service) => (
-                    <option key={service} value={service}>
-                      {service}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="field">
-                <span>Preferred day or time</span>
-                <input
-                  value={form.preferred}
-                  onChange={(event) => update("preferred", event.target.value)}
-                  placeholder="For example: Saturday morning"
-                />
-              </label>
-            </div>
-
-            <label className="field">
-              <span>Anything else?</span>
-              <textarea
-                rows={4}
-                value={form.message}
-                onChange={(event) => update("message", event.target.value)}
-                placeholder="For example: my father has stopped following conversations."
-              />
-            </label>
-
-            {error && (
-              <div className="consult__fallback">
-                <p className="notice notice--error">{error}</p>
-                <a className="button button--ghost" href={contact.telUrl}>
+              <div className="consult__done-actions">
+                <a className="button" href={contact.telUrl}>
                   <Phone size={15} aria-hidden="true" /> Call {contact.phone}
                 </a>
+                <button className="button button--ghost" type="button" onClick={onClose}>
+                  Done
+                </button>
               </div>
-            )}
-
-            <div className="consult__foot">
-              <button className="button" type="submit" disabled={sending}>
-                {sending ? "Sending…" : "Request a consultation"}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-              <span>We reply the same working day.</span>
             </div>
-          </form>
-        )}
+          ) : (
+            <form className="consult__form" onSubmit={handleSubmit} noValidate>
+              <div className="consult__form-head">
+                <h3>Tell us what you need</h3>
+                <p>No online payment or obligation — we call back to confirm your time.</p>
+              </div>
+
+              <div className="consult__services" role="group" aria-label="Select a clinic service">
+                {SERVICES.map((item) => {
+                  const active = form.service === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`consult__chip${active ? " is-active" : ""}`}
+                      aria-pressed={active}
+                      onClick={() => update("service", item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="field-grid">
+                <label className="field">
+                  <span>Full name *</span>
+                  <input
+                    value={form.name}
+                    onChange={(event) => update("name", event.target.value)}
+                    placeholder="Your name"
+                    autoComplete="name"
+                  />
+                  {errors.name && <em className="field__error">{errors.name}</em>}
+                </label>
+
+                <label className="field">
+                  <span>Phone *</span>
+                  <input
+                    value={form.phone}
+                    onChange={(event) => update("phone", event.target.value)}
+                    placeholder="+91 92890 40953"
+                    autoComplete="tel"
+                    inputMode="tel"
+                  />
+                  {errors.phone && <em className="field__error">{errors.phone}</em>}
+                </label>
+              </div>
+
+              <div className="field-grid">
+                <label className="field">
+                  <span>Preferred day / time</span>
+                  <input
+                    value={form.preferred}
+                    onChange={(event) => update("preferred", event.target.value)}
+                    placeholder="e.g. Tomorrow morning"
+                  />
+                </label>
+
+                <label className="field">
+                  <span>Email (optional)</span>
+                  <input
+                    value={form.email}
+                    onChange={(event) => update("email", event.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                  />
+                  {errors.email && <em className="field__error">{errors.email}</em>}
+                </label>
+              </div>
+
+              <label className="field">
+                <span>How can we help?</span>
+                <textarea
+                  rows={3}
+                  value={form.message}
+                  onChange={(event) => update("message", event.target.value)}
+                  placeholder="Share symptoms, age group, or device questions…"
+                />
+              </label>
+
+              {error && (
+                <div className="consult__fallback">
+                  <p className="notice notice--error">{error}</p>
+                  <a className="button button--ghost button--sm" href={contact.telUrl}>
+                    <Phone size={15} aria-hidden="true" /> Call {contact.phone}
+                  </a>
+                </div>
+              )}
+
+              <div className="consult__foot">
+                <button className="button button--block" type="submit" disabled={sending}>
+                  {sending ? "Sending request…" : "Request a consultation"}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </div>,
     document.body

@@ -33,7 +33,7 @@ const BOX_BY_CATEGORY = {
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const { addItem, openCart, products } = useCart();
 
   const [product, setProduct] = useState(null);
@@ -294,9 +294,18 @@ export default function ProductDetail() {
 
               <div className="buy-box__actions">
                 {onRequest ? (
-                  <Link className="button button--block" to="/contact">
+                  <button
+                    className="button button--block"
+                    type="button"
+                    onClick={() =>
+                      openConsultation({
+                        service: "Hearing aid fitting & repair",
+                        note: `Interested in a fitting for ${product.name}.`,
+                      })
+                    }
+                  >
                     Book a fitting <ArrowRight size={17} aria-hidden="true" />
-                  </Link>
+                  </button>
                 ) : (
                   <>
                     <button className="button button--block" type="button" disabled={outOfStock} onClick={addAndOpen}>

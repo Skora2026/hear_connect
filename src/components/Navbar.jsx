@@ -6,7 +6,6 @@ import { useCart } from "../context/CartContext.jsx";
 import { categoryHref } from "../catalog.js";
 import { telHref } from "../format.js";
 import BrandLogo from "./BrandLogo.jsx";
-import ConsultationDialog from "./ConsultationDialog.jsx";
 import LiquidGlassContourNavigation from "./ui/liquid-glass-contour-navigation.jsx";
 
 const NAV_ITEMS = [
@@ -33,18 +32,16 @@ const CLINIC_LINKS = [
 ];
 
 export default function Navbar() {
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const { count, openCart } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(false);
-  const [bookOpen, setBookOpen] = useState(false);
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
   const panelRef = useRef(null);
-  const bookButtonRef = useRef(null);
 
   const headerHeightRef = useRef(76);
   const scrolledRef = useRef(false);
@@ -146,12 +143,7 @@ export default function Navbar() {
 
   function openBooking() {
     setOpen(false);
-    setBookOpen(true);
-  }
-
-  function closeBooking() {
-    setBookOpen(false);
-    bookButtonRef.current?.focus();
+    openConsultation();
   }
 
   const headerClasses = [
@@ -216,7 +208,6 @@ export default function Navbar() {
 
         <div className="header__actions">
           <button
-            ref={bookButtonRef}
             className="header__pill header__pill--book"
             type="button"
             onClick={openBooking}
@@ -274,8 +265,6 @@ export default function Navbar() {
 
         </div>
       </div>
-
-      <ConsultationDialog open={bookOpen} onClose={closeBooking} />
     </header>
   );
 }

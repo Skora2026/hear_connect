@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarCheck, Check, Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext.jsx";
+import { useSite } from "../context/SiteContext.jsx";
 import { formatPrice } from "../format.js";
 import { isOnRequest } from "../catalog.js";
 import ProductVisual from "./ProductVisual.jsx";
@@ -86,6 +87,7 @@ export function ProductCardPrice({ price, mrp, onRequest }) {
 
 export function ProductCardActions({ product, onRequest, outOfStock }) {
   const { addItem, openCart } = useCart();
+  const { openConsultation } = useSite();
   const [added, setAdded] = useState(false);
   const [saved, setSaved] = useState(() => readSavedIds().has(String(product.id)));
 
@@ -113,14 +115,20 @@ export function ProductCardActions({ product, onRequest, outOfStock }) {
       </button>
 
       {onRequest ? (
-        <Link
-          to="/contact"
+        <button
+          type="button"
           className="product-card__icon-btn"
           aria-label={`Book a fitting for ${product.name}`}
           title="Book a fitting"
+          onClick={() =>
+            openConsultation({
+              service: "Hearing aid fitting & repair",
+              note: `Interested in a fitting for ${product.name}.`,
+            })
+          }
         >
           <CalendarCheck size={18} strokeWidth={1.75} aria-hidden="true" />
-        </Link>
+        </button>
       ) : (
         <button
           type="button"

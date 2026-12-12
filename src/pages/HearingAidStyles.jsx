@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
+import { useSite } from "../context/SiteContext.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 // Written from the client's style guide, but in our own words and without any manufacturer
@@ -57,6 +58,7 @@ const CHOOSING = [
 ];
 
 export default function HearingAidStyles() {
+  const { openConsultation } = useSite();
   usePageMeta(
     "Hearing aid styles explained",
     "Behind-the-ear, receiver-in-canal and custom in-the-ear hearing aids compared — what each style suits, and how we choose between them at Hear Connect Speech & Hearing Clinic."
@@ -107,9 +109,13 @@ export default function HearingAidStyles() {
               <span className="eyebrow">How we choose</span>
               <h2>Four things that settle it at the fitting.</h2>
             </div>
-            <Link className="text-link" to="/contact">
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
               Book a hearing test <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </button>
           </div>
           <ul className="check-list">
             {CHOOSING.map((item) => (

@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import api, { apiError, mediaUrl } from "../api";
+import { useSite } from "../context/SiteContext.jsx";
 import { formatPostDate } from "../content.js";
 import usePageMeta from "../usePageMeta.js";
 
 const FALLBACK_IMAGE = "/media/gallery/audeo-infinio-pair.webp";
 
 export default function Blogs() {
+  const { openConsultation } = useSite();
   usePageMeta(
     "Blog",
     "Practical hearing, speech and clinic guidance from the team at Hear Connect Speech & Hearing Clinic, Greater Noida West."
@@ -63,9 +65,13 @@ export default function Blogs() {
           {!loading && !error && posts.length === 0 && (
             <div className="content-empty">
               <p>Articles are being written. Check back soon, or book a clinic visit in the meantime.</p>
-              <Link className="button button--ghost" to="/contact">
+              <button
+                className="button button--ghost"
+                type="button"
+                onClick={() => openConsultation()}
+              >
                 Book a visit <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+              </button>
             </div>
           )}
 

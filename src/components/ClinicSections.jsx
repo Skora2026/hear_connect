@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
+import { useSite } from "../context/SiteContext.jsx";
 import { FeatureSectionWithCardGradient } from "./ui/FeatureSectionWithCardGradient.jsx";
 
 /* ---------- Speech & language therapy ---------- */
@@ -24,6 +25,7 @@ const THERAPY_POINTS = [
 ];
 
 export function SpeechTherapyBand() {
+  const { openConsultation } = useSite();
   return (
     <section className="section section--paper" aria-labelledby="therapy-band-title">
       <div className="wrap speech-band">
@@ -59,9 +61,13 @@ export function SpeechTherapyBand() {
             <Link className="button button--ghost" to="/services">
               See therapy services <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link className="text-link" to="/contact">
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => openConsultation("Speech & language therapy")}
+            >
               Book an appointment <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </button>
           </div>
         </div>
       </div>

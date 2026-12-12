@@ -1071,15 +1071,21 @@
   width: 100%;
 }
 
-.not-found__links a {
+.not-found__links a,
+.not-found__links button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 13px;
   color: var(--muted);
+  cursor: pointer;
 }
 
-.not-found__links a:hover {
+.not-found__links a:hover,
+.not-found__links button:hover {
   color: var(--brand);
 }
 

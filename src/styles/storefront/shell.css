@@ -125,17 +125,22 @@
   transform: translateY(-50%);
 }
 
-.announcement a {
+.announcement a,
+.announcement button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-block: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
   color: #fff;
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.announcement a:hover {
+.announcement a:hover,
+.announcement button:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }

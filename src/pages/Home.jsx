@@ -56,7 +56,7 @@ export default function Home() {
   );
 
   const { products, loading, error } = useCart();
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const contact = resolveClinicContact(settings);
 
   // Lead with devices; accessories fill the rest of the row.
@@ -117,9 +117,13 @@ export default function Home() {
               </ul>
             </div>
             <div className="visit-foot__actions">
-              <Link className="button button--light" to="/contact">
+              <button
+                className="button button--light"
+                type="button"
+                onClick={() => openConsultation("Hearing assessment & audiometry")}
+              >
                 Book a hearing test <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              </button>
               <Link className="button button--outline-light" to="/services">
                 See all services
               </Link>
@@ -240,9 +244,13 @@ export default function Home() {
                 <Check size={15} aria-hidden="true" /> Written report after every visit
               </li>
             </ul>
-            <Link className="button button--light button--block" to="/contact">
+            <button
+              className="button button--light button--block"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
               Book an appointment
-            </Link>
+            </button>
             <Link className="clinic-card__link" to="/services">
               Explore clinic services <ArrowRight size={14} aria-hidden="true" />
             </Link>
@@ -279,12 +287,13 @@ export default function Home() {
             </div>
 
             <div className="footer-cta-card__actions visit-cta__actions">
-              <Link
+              <button
                 className="footer-cta-card__btn footer-cta-card__btn--primary"
-                to="/contact"
+                type="button"
+                onClick={() => openConsultation("Hearing assessment & audiometry")}
               >
                 Book a hearing test <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+              </button>
               <a
                 className="footer-cta-card__btn footer-cta-card__btn--secondary"
                 href={contact.directionsUrl}
@@ -371,9 +380,18 @@ export default function Home() {
                   <Link className="button button--light" to={`/products/${spotlight.slug}`}>
                     View this device <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                  <Link className="button button--outline-light" to="/contact">
+                  <button
+                    className="button button--outline-light"
+                    type="button"
+                    onClick={() =>
+                      openConsultation({
+                        service: "Hearing aid fitting & repair",
+                        note: `Interested in a fitting for ${spotlight.name}.`,
+                      })
+                    }
+                  >
                     Book a fitting
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>

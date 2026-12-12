@@ -13,7 +13,7 @@ export default function Services() {
     "Hearing assessment and audiometry, speech and language therapy, hearing aid fitting and repair, plus tinnitus and ear care at Hear Connect Speech & Hearing Clinic, Greater Noida West."
   );
 
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const contact = resolveClinicContact(settings);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -81,9 +81,13 @@ export default function Services() {
               <span className="eyebrow">In-clinic care</span>
               <h2>Diagnostic audiology, speech therapy &amp; fitting.</h2>
             </div>
-            <Link className="text-link" to="/contact">
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
               Book an assessment <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </button>
           </div>
 
           {loading && <p className="notice">Loading services…</p>}
@@ -166,9 +170,13 @@ export default function Services() {
               <span className="eyebrow eyebrow--light">What to expect</span>
               <h2>How a visit at Hear Connect works.</h2>
             </div>
-            <Link className="text-link" to="/contact">
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
               Book a first visit <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </button>
           </div>
           <ol className="step-list step-list--wide">
             {VISIT_STEPS.map((step, index) => (

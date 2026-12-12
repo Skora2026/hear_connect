@@ -6,7 +6,7 @@ import { CLINIC_NAME, resolveClinicContact, whatsappHref } from "../format.js";
 import BeamWordmarkFooter from "@/components/ui/beam-wordmark-footer";
 
 export default function Footer() {
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const navigate = useNavigate();
   const year = new Date().getFullYear();
 
@@ -21,9 +21,13 @@ export default function Footer() {
         </p>
       </div>
       <div className="footer-cta-card__actions">
-        <Link className="footer-cta-card__btn footer-cta-card__btn--primary" to="/contact">
+        <button
+          className="footer-cta-card__btn footer-cta-card__btn--primary"
+          type="button"
+          onClick={() => openConsultation("Hearing assessment & audiometry")}
+        >
           Book a hearing test <ArrowRight size={15} aria-hidden="true" />
-        </Link>
+        </button>
         <Link className="footer-cta-card__btn footer-cta-card__btn--secondary" to="/products">
           Shop the range
         </Link>

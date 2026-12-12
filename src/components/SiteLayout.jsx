@@ -7,6 +7,7 @@ import { whatsappHref } from "../format.js";
 import Navbar from "./Navbar.jsx";
 import Footer from "./Footer.jsx";
 import CartDrawer from "./CartDrawer.jsx";
+import ConsultationDialog from "./ConsultationDialog.jsx";
 
 export default function SiteLayout() {
   return (
@@ -23,8 +24,21 @@ export default function SiteLayout() {
         <Footer />
         <WhatsAppButton />
         <CartDrawer />
+        <GlobalConsultationDialog />
       </CartProvider>
     </SiteProvider>
+  );
+}
+
+function GlobalConsultationDialog() {
+  const { consultation, closeConsultation } = useSite();
+  return (
+    <ConsultationDialog
+      open={consultation.open}
+      initialService={consultation.service}
+      initialNote={consultation.note}
+      onClose={closeConsultation}
+    />
   );
 }
 

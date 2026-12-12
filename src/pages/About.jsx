@@ -39,7 +39,7 @@ const VALUES = [
 ];
 
 export default function About() {
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const clinicName = CLINIC_NAME;
   const contact = resolveClinicContact(settings);
   const udyamNo = settings.udyam_no || "UDYAM-UP-28-0161041";
@@ -185,9 +185,13 @@ export default function About() {
               </div>
             </div>
             <div className="founder-band__actions">
-              <Link className="button button--ghost" to="/contact">
+              <button
+                className="button button--ghost"
+                type="button"
+                onClick={() => openConsultation()}
+              >
                 Book a clinic visit <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>

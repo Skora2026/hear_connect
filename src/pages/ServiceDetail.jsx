@@ -18,7 +18,7 @@ function Paragraphs({ text }) {
 
 export default function ServiceDetail() {
   const { slug } = useParams();
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const contact = resolveClinicContact(settings);
 
   const [service, setService] = useState(null);
@@ -166,9 +166,21 @@ export default function ServiceDetail() {
               <a className="button" href={contact.telUrl}>
                 <Phone size={15} aria-hidden="true" /> Call {contact.phone}
               </a>
-              <Link className="button button--ghost" to="/contact">
+              <button
+                className="button button--ghost"
+                type="button"
+                onClick={() =>
+                  openConsultation({
+                    service:
+                      service.category === "Speech Therapy"
+                        ? "Speech & language therapy"
+                        : "Hearing assessment & audiometry",
+                    note: `Service: ${service.title}`,
+                  })
+                }
+              >
                 Request a callback <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+              </button>
             </div>
             <dl className="detail-facts">
               <div>

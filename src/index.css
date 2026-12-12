@@ -382,10 +382,14 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 14px;
   font-weight: 600;
   color: var(--brand);
   white-space: nowrap;
+  cursor: pointer;
   transition: gap 0.18s ease, color 0.18s ease;
 }
 

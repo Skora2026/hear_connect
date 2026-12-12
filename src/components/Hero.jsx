@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { formatPrice } from "../format.js";
+import { useSite } from "../context/SiteContext.jsx";
 import ShaderBackground from "./ShaderBackground.jsx";
 
 // Cut-outs in public/media/hero/. The generated ones sit on a 900 x 1400 canvas
@@ -18,6 +19,7 @@ const SLIDES = [
 const HOLD_MS = 4500;
 
 export default function Hero({ product, products = [] }) {
+  const { openConsultation } = useSite();
   const slides = useMemo(() => {
     const bySlug = new Map(products.map((item) => [item.slug, item]));
     const list = SLIDES.map((slide) => ({ ...slide, product: bySlug.get(slide.slug) })).filter(
@@ -81,9 +83,13 @@ export default function Hero({ product, products = [] }) {
             <Link className="button button--light" to="/services">
               Clinic services <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link className="button button--outline-light" to="/contact">
+            <button
+              className="button button--outline-light"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
               Book a hearing test
-            </Link>
+            </button>
           </div>
         </div>
 

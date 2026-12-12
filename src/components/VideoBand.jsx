@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play, Volume2, VolumeX } from "lucide-react";
+import { useSite } from "../context/SiteContext.jsx";
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -25,6 +26,7 @@ export default function VideoBand({
   ctaLabel = "Book a hearing test",
   ctaTo = "/contact",
 }) {
+  const { openConsultation } = useSite();
   const trackRef = useRef(null);
   const videoRef = useRef(null);
   const needsTapRef = useRef(false);
@@ -262,9 +264,19 @@ export default function VideoBand({
             </div>
 
             <div className="video-band__cta">
-              <Link className="button button--light" to={ctaTo}>
-                {ctaLabel}
-              </Link>
+              {ctaTo === "/contact" ? (
+                <button
+                  className="button button--light"
+                  type="button"
+                  onClick={() => openConsultation("Hearing assessment & audiometry")}
+                >
+                  {ctaLabel}
+                </button>
+              ) : (
+                <Link className="button button--light" to={ctaTo}>
+                  {ctaLabel}
+                </Link>
+              )}
             </div>
           </div>
         </div>
