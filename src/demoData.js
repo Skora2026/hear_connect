@@ -3,6 +3,195 @@
 
 export const DEMO_PRODUCTS = [
   {
+    "id": 19,
+    "name": "Phonak Virto P-Titanium",
+    "slug": "phonak-virto-p-titanium",
+    "description": "Phonak's custom invisible-in-canal (IIC) hearing aid 3D-printed from medical-grade titanium for ultra-thin, high-strength discreetness, powered by AutoSense OS 4.0 and a size 10 zinc-air battery.\nCustom shell pricing is confirmed in clinic after ear-canal impression.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Phonak",
+    "style": "Custom in-the-ear (IIC Titanium, invisible-in-canal)",
+    "battery": "Size 10 zinc-air (disposable; PowerOne 10 MF 6-pack ₹240)",
+    "tech_levels": "Virto P90-Titanium (20 ch), P70-Titanium (20 ch)",
+    "hearing_loss": "Mild to severe",
+    "features": "3D-printed medical-grade titanium IIC shell; AutoSense OS 4.0; WindBlock; SoundRecover2; WhistleBlock; NoiseBlock; custom ear impression",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/phonak-virto-p-titanium/01-front.webp",
+      "/media/products/phonak-virto-p-titanium/02-right.webp"
+    ],
+    "image": "/media/products/phonak-virto-p-titanium/01-front.webp"
+  },
+  {
+    "id": 18,
+    "name": "Phonak Audéo Lumity",
+    "slug": "phonak-audeo-lumity",
+    "description": "Phonak's rechargeable receiver-in-canal Lumity series powered by AutoSense OS 5.0 and SmartSpeech Technology for clearer speech understanding in noise, paired with Charger Case Ease and universal Bluetooth connectivity.\nClinic fitting confirms exact L30-R to L90-R technology tier pricing.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Phonak",
+    "style": "Receiver-in-canal (RIC), rechargeable",
+    "battery": "Rechargeable lithium-ion (Phonak Charger Case Ease)",
+    "tech_levels": "Audéo L90-R (20 ch), L70-R (20 ch), L50-R (16 ch), L30-R (12 ch)",
+    "hearing_loss": "Mild to profound (S, M, P, UP receivers)",
+    "features": "AutoSense OS 5.0; SmartSpeech Technology; universal Bluetooth hands-free calls & streaming; StereoZoom 2.0 & SpeechSensor; myPhonak app & RogerDirect",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/phonak-audeo-lumity/01-front.webp",
+      "/media/products/phonak-audeo-lumity/02-pair.webp",
+      "/media/products/phonak-audeo-lumity/03-charger.webp"
+    ],
+    "image": "/media/products/phonak-audeo-lumity/01-front.webp"
+  },
+  {
+    "id": 17,
+    "name": "Unitron Stride V-UP",
+    "slug": "unitron-stride-v-up",
+    "description": "Unitron's ultra-power Vivante behind-the-ear hearing aid engineered for severe to profound hearing loss, running on a size 675 battery with telecoil and multi-function control.\nIndicative India MRP — Per Unit: ₹46,000 - ₹2,95,000 · Pair (2 x 1 ear): ₹92,000 - ₹5,90,000 across V1-UP to V9-UP.",
+    "price": 46000,
+    "mrp": null,
+    "stock": 8,
+    "category": "Hearing Aids",
+    "brand": "Unitron",
+    "style": "Ultra-Power Behind-the-ear (BTE), size 675 battery",
+    "battery": "Size 675 zinc-air (disposable; PowerOne 675 MF 6-pack ₹240)",
+    "tech_levels": "Stride V9-UP, V7-UP, V5-UP, V3-UP, V1-UP",
+    "hearing_loss": "Severe to profound (UP-84)",
+    "features": "Maximum amplification & output; Vivante Integra OS; built-in Telecoil; multi-function button; IP68 water/dust resistant",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/unitron-stride-v-up/01-front.webp",
+      "/media/products/unitron-stride-v-up/02-family.webp"
+    ],
+    "image": "/media/products/unitron-stride-v-up/01-front.webp"
+  },
+  {
+    "id": 16,
+    "name": "Unitron Stride V-SP",
+    "slug": "unitron-stride-v-sp",
+    "description": "Unitron's standard power behind-the-ear hearing aid on the Vivante platform using a long-lasting size 13 battery, built with universal Bluetooth streaming, HyperFocus and optional telecoil.\nIndicative India MRP — Per Unit: ₹50,000 - ₹2,90,000 (est.); clinic confirms exact V1 to V9 tier pricing at fitting.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Unitron",
+    "style": "Standard Power Behind-the-ear (BTE), size 13 battery",
+    "battery": "Size 13 zinc-air (disposable; PowerOne 13 MF 6-pack ₹240)",
+    "tech_levels": "Stride V9-SP, V7-SP, V5-SP, V3-SP, V1-SP",
+    "hearing_loss": "Moderate to severe-profound",
+    "features": "Ergonomic Standard Power BTE fit; Vivante Integra OS; universal Bluetooth connectivity; HyperFocus noise reduction; Telecoil option; IP68 rated",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/unitron-stride-v-sp/01-front.webp",
+      "/media/products/unitron-stride-v-sp/02-bte-family.webp"
+    ],
+    "image": "/media/products/unitron-stride-v-sp/01-front.webp"
+  },
+  {
+    "id": 15,
+    "name": "Unitron Stride V-M",
+    "slug": "unitron-stride-v-m",
+    "description": "Unitron's compact Mini behind-the-ear hearing aid on the Vivante platform, combining universal Bluetooth connectivity and HyperFocus noise reduction with disposable size 312 batteries.\nIndicative India MRP — Per Unit: ₹50,000 - ₹2,90,000 (est.); clinic confirms exact V1 to V9 tier pricing at fitting.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Unitron",
+    "style": "Mini Behind-the-ear (BTE), size 312 battery",
+    "battery": "Size 312 zinc-air (disposable; PowerOne 312 MF 6-pack ₹240)",
+    "tech_levels": "Stride V9-M, V7-M, V5-M, V3-M, V1-M",
+    "hearing_loss": "Mild to severe-profound",
+    "features": "Ergonomic Mini BTE fit; Vivante Integra OS; universal Bluetooth connectivity; HyperFocus noise reduction; Telecoil option; IP68 rated",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/unitron-stride-v-m/01-front.webp",
+      "/media/products/unitron-stride-v-m/02-lineup.webp"
+    ],
+    "image": "/media/products/unitron-stride-v-m/01-front.webp"
+  },
+  {
+    "id": 14,
+    "name": "Unitron Moxi S-RT",
+    "slug": "unitron-moxi-s-rt",
+    "description": "Built on Unitron's Smile platform with Integra OS and a built-in Telecoil for loop systems, pairing extended Bluetooth range with AntiShock, Wind Control and Tap Control.\nIndicative India MRP — Pair Kit: ₹1,55,000 - ₹6,25,000 (est.); clinic confirms exact S3-RT to S9-RT tier pricing at fitting.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Unitron",
+    "style": "Receiver-in-canal (RIC) with Telecoil, rechargeable",
+    "battery": "Rechargeable lithium-ion (ChargerGo compatible)",
+    "tech_levels": "Moxi S9-RT, S7-RT, S5-RT, S3-RT",
+    "hearing_loss": "Mild to profound (S, M, P, UP receivers)",
+    "features": "Built-in Telecoil for hearing loops; Smile Integra OS; extended Bluetooth range; AntiShock & Wind Control; Tap Control; Find My Device; FLEX:TRIAL",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/unitron-moxi-s-rt/01-front.webp",
+      "/media/products/unitron-moxi-s-rt/02-chargergo.webp",
+      "/media/products/unitron-moxi-s-rt/03-charger.webp"
+    ],
+    "image": "/media/products/unitron-moxi-s-rt/01-front.webp"
+  },
+  {
+    "id": 13,
+    "name": "Unitron Moxi V-RS",
+    "slug": "unitron-moxi-v-rs",
+    "description": "Unitron's slim rechargeable receiver-in-canal hearing aid on the Vivante platform, featuring a contoured slimline shell and compact Moxi V-RS charging case alongside Integra OS sound processing and universal Bluetooth.\nPricing confirmed in clinic across Vivante V3-RS to V9-RS technology tiers.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Unitron",
+    "style": "Slim Receiver-in-canal (Slim-RIC), rechargeable",
+    "battery": "Rechargeable lithium-ion (Slim Moxi V-RS Charger case)",
+    "tech_levels": "Vivante V9-RS, V7-RS, V5-RS, V3-RS",
+    "hearing_loss": "Mild to profound (S, M, P, UP receivers)",
+    "features": "Slim-RIC ergonomic shell; Integra OS; AutoFocus 360; HyperFocus; Tap Control; universal Bluetooth; FLEX:TRIAL & Flex:upgrade",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/unitron-moxi-v-rs/01-front.webp",
+      "/media/products/unitron-moxi-v-rs/02-platinum.webp",
+      "/media/products/unitron-moxi-v-rs/03-charger-open.webp",
+      "/media/products/unitron-moxi-v-rs/04-charger-closed.webp"
+    ],
+    "image": "/media/products/unitron-moxi-v-rs/01-front.webp"
+  },
+  {
+    "id": 12,
+    "name": "Unitron Moxi V-RT",
+    "slug": "unitron-moxi-v-rt",
+    "description": "The telecoil-equipped rechargeable RIC on Unitron's Vivante platform with Integra OS, AutoFocus 360, HyperFocus, Tap Control and direct universal Bluetooth connectivity.\nIndicative India MRP — Pair Kit: ₹1,30,000 - ₹6,00,000 (est.); clinic confirms exact V3-RT to V9-RT tier pricing at fitting.",
+    "price": 0,
+    "mrp": null,
+    "stock": 0,
+    "category": "Hearing Aids",
+    "brand": "Unitron",
+    "style": "Receiver-in-canal (RIC) with Telecoil, rechargeable",
+    "battery": "Rechargeable lithium-ion (~24 hrs; Moxi V Charger compatible)",
+    "tech_levels": "Moxi V9-RT, V7-RT, V5-RT, V3-RT",
+    "hearing_loss": "Mild to profound (S, M, P, UP receivers)",
+    "features": "Built-in Telecoil for hearing loops; AutoFocus 360; HyperFocus; Tap Control; universal Bluetooth; IP68 rated; FLEX:TRIAL & Flex:upgrade",
+    "is_active": 1,
+    "created_at": "2026-12-16T08:10:51.000Z",
+    "images": [
+      "/media/products/unitron-moxi-v-rt/01-front.webp",
+      "/media/products/unitron-moxi-v-rt/02-sand.webp",
+      "/media/products/unitron-moxi-v-rt/03-charger.webp"
+    ],
+    "image": "/media/products/unitron-moxi-v-rt/01-front.webp"
+  },
+  {
     "id": 11,
     "name": "Phonak TV Connector",
     "slug": "phonak-tv-connector",
@@ -18,7 +207,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Works alongside compatible Phonak wireless hearing aids",
     "features": "Optical, 3.5 mm and HDMI audio inputs; direct wireless pairing to hearing aids; independent TV volume",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-tv-connector/01-front.webp",
       "/media/products/phonak-tv-connector/02-angle.webp"
@@ -41,7 +230,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Works alongside Roger-compatible hearing aids",
     "features": "Unlimited Roger receivers; multi-beam adaptive table microphone; docking station and lanyard included",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-roger-select/01-front.webp",
       "/media/products/phonak-roger-select/02-angle.webp",
@@ -65,7 +254,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Works alongside Roger-compatible hearing aids",
     "features": "Unlimited Roger receivers; directional pointing and table microphone modes; clip, lanyard and charging dock included",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-roger-on/01-front.webp",
       "/media/products/phonak-roger-on/02-top.webp",
@@ -89,7 +278,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to profound (M-40, P-50, SP-60; UP-70 available in ITC)",
     "features": "AutoSense OS 4.0; custom shell from ear impression; Bluetooth streaming on Virto P-312 ITC; WindBlock, SoundRecover2, WhistleBlock, NoiseBlock, RogerDirect & Tinnitus Balance; 2–3 yrs warranty",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-virto-p/01-front.webp",
       "/media/products/phonak-virto-p/02-cic.webp",
@@ -113,7 +302,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Severe to profound (UP-84 receiver; SlimTube 4.0 / HE11 680)",
     "features": "AutoSense OS 5.0; SmartSpeech Technology; UP-84 ultra-power output; universal Bluetooth streaming; telecoil & multi-function button; Roger compatible; 2–3 yrs warranty",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-naida-l-up/01-front.webp",
       "/media/products/phonak-naida-l-up/02-beige.webp",
@@ -137,7 +326,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to profound (P-69, SP-81, UP-84 receivers; SlimTube 4.0 / HE11 680)",
     "features": "AutoSense OS 5.0; SmartSpeech Technology; universal Bluetooth streaming; Roger & myPhonak app compatible; WindBlock, SoundRecover2, WhistleBlock & Tinnitus Balance; 2–3 yrs device warranty",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-naida-l-pr/01-front.webp",
       "/media/products/phonak-naida-l-pr/02-graphite.webp",
@@ -161,7 +350,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to profound (S-47, M-51, P-59, UP-71 receivers)",
     "features": "AutoSense OS 7.0; SmartSpeech Technology; WindBlock, SoundRecover2, WhistleBlock & Tinnitus Balance; Roger Technology; SpeechSensor, StereoZoom 2.0 & Tap Control on 70/90; Spheric Speech Clarity 2.0 on Sphere; 2–4 yrs warranty",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/phonak-audeo-infinio/01-front.webp",
       "/media/products/phonak-audeo-infinio/02-lifestyle.webp",
@@ -185,7 +374,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to severe-profound (P-68 receiver / Slim Tube; UP-84 on Stride V-UP)",
     "features": "AutoFocus 360; HyperFocus; direct universal Bluetooth; Tap Control; IP68; FLEX:TRIAL & Flex:upgrade; 6 colours",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/unitron-stride-v-pr/01-front.webp",
       "/media/products/unitron-stride-v-pr/02-graphite.webp",
@@ -197,7 +386,7 @@ export const DEMO_PRODUCTS = [
     "id": 3,
     "name": "Unitron Moxi S-R",
     "slug": "unitron-moxi-s-r",
-    "description": "Built on the Unitron Smile platform with Integra OS and a newly designed water-resistant rechargeable housing, combining AntiShock, Pinna Effect 2, Tinnitus Masker and 14-day FLEX:TRIAL.\nJune 2026 MRP — Moxi S-R (unit incl. ChargerGo / 2-aid kit): S1-R ₹81,000 / ₹1,26,000 · S3-R ₹91,000 / ₹1,46,000 · S5-R ₹1,34,000 / ₹2,32,000 · S7-R ₹2,23,000 / ₹4,10,000 · S9-R ₹3,23,000 / ₹6,10,000. Standalone ChargerGo RIC S: ₹18,000.",
+    "description": "Built on the Unitron Smile platform with Integra OS and a newly designed water-resistant rechargeable housing, combining AntiShock, Pinna Effect 2, Tinnitus Masker and 14-day FLEX:TRIAL & Flex:upgrade (S1 to S9 tier upgrades without changing hardware).\nJune 2026 MRP — Moxi S-R (unit incl. ChargerGo / 2-aid kit): S1-R ₹81,000 / ₹1,26,000 · S3-R ₹91,000 / ₹1,46,000 · S5-R ₹1,34,000 / ₹2,32,000 · S7-R ₹2,23,000 / ₹4,10,000 · S9-R ₹3,23,000 / ₹6,10,000. Standalone ChargerGo RIC S: ₹18,000.",
     "price": 81000,
     "mrp": null,
     "stock": 8,
@@ -209,7 +398,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to profound (S-47, M-51, P-59, UP-71 receivers)",
     "features": "Integra OS; AntiShock & Wind Control; AutoFocus 360 & HyperFocus (S9); Tap Control (S3–S9); Pinna Effect 2; Tinnitus Masker; RogerDirect & Remote Plus app; FLEX:TRIAL",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/unitron-moxi-s-r/01-front.webp",
       "/media/products/unitron-moxi-s-r/02-chargergo.webp",
@@ -233,7 +422,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to profound (S, M, P and UP receivers)",
     "features": "Universal Bluetooth streaming; HyperFocus; Remote Plus app support; FLEX:TRIAL & Flex:upgrade",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/unitron-moxi-v-312/01-front.webp",
       "/media/products/unitron-moxi-v-312/02-espresso.webp",
@@ -257,7 +446,7 @@ export const DEMO_PRODUCTS = [
     "hearing_loss": "Mild to profound (S-47, M-51, P-59, UP-71 receivers)",
     "features": "AutoFocus 360; HyperFocus; 360 Conversation in Car; Tap Control; direct Bluetooth with universal connectivity; IP68; FLEX:TRIAL & Flex:upgrade; 6 colours",
     "is_active": 1,
-    "created_at": "2026-12-07T07:39:17.000Z",
+    "created_at": "2026-12-12T05:12:45.000Z",
     "images": [
       "/media/products/unitron-moxi-v-r/01-front.webp",
       "/media/products/unitron-moxi-v-r/02-pewter.webp",

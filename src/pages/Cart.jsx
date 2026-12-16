@@ -177,16 +177,20 @@ export default function Cart() {
               <span>Included</span>
             </div>
             <div className="summary-row">
-              <span>Delivery</span>
-              <span>Clinic pickup or local delivery</span>
+              <span>Delivery (India only)</span>
+              <span>Free (₹0) · Clinic or courier</span>
+            </div>
+            <div className="summary-row">
+              <span>Taxes (GST)</span>
+              <span>Included</span>
             </div>
             <div className="summary-row summary-row--total">
-              <span>Total</span>
+              <span>Total (INR)</span>
               <strong>{formatPrice(subtotal)}</strong>
             </div>
             <p className="summary-note">
-              Payment is by UPI QR on the next step. Upload your payment screenshot and the clinic will
-              confirm the order — usually within one working day.
+              Prices are in Indian Rupees (INR) inclusive of GST. Covered by our{" "}
+              <Link to="/refund-policy">Cancellation &amp; Refund Policy</Link>.
             </p>
             <Link className="button button--block" to="/checkout">
               Proceed to checkout <ArrowRight size={16} aria-hidden="true" />

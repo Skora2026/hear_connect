@@ -160,7 +160,7 @@ export default function ServiceDetail() {
             <h2>Speak to the clinic before you visit.</h2>
             <p>
               Tell us what you have noticed and the team will confirm the right appointment, duration
-              and fee.
+              and exact fee in Indian Rupees (INR) before your visit.
             </p>
             <div className="detail-aside__actions">
               <a className="button" href={contact.telUrl}>
@@ -188,6 +188,10 @@ export default function ServiceDetail() {
                 <dd>{contact.clinicName}</dd>
               </div>
               <div>
+                <dt>Currency</dt>
+                <dd>Billed in INR (₹) · GST invoice issued</dd>
+              </div>
+              <div>
                 <dt>Location</dt>
                 <dd>Bisrakh, Greater Noida West</dd>
               </div>
@@ -196,7 +200,10 @@ export default function ServiceDetail() {
                 <dd>{contact.email}</dd>
               </div>
             </dl>
-            <p className="admin-muted">Reports and home plans are shared in writing after every visit.</p>
+            <p className="admin-muted">
+              Reports and home plans are shared in writing after every visit. Covered by our{" "}
+              <Link to="/refund-policy">Cancellation &amp; Refund Policy</Link>.
+            </p>
           </aside>
         </div>
       </section>

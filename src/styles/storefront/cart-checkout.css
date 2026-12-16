@@ -666,3 +666,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+.checkout-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.checkout-consent.has-error {
+  border-color: var(--danger);
+}
+
+.checkout-consent--subtle {
+  margin-bottom: 10px;
+  background: transparent;
+}
+
+.checkout-consent input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--brand);
+}
+
+.checkout-consent a {
+  color: var(--brand);
+  font-weight: 500;
+  text-decoration: underline;
+}
+

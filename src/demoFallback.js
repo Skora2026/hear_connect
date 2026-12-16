@@ -79,6 +79,9 @@ function createDemoOrder(body) {
     order_status: "new",
     txn_id: get("txn_id").trim() || null,
     email_status: "demo",
+    consent_at: new Date().toISOString(),
+    consent_version: get("consent_version").trim() || "dpdp-2025-v1",
+    guardian_confirmed: get("guardian_confirmed") === "true" || get("is_minor") === "true",
     rejection_reason: null,
     created_at: new Date().toISOString(),
     items,
@@ -158,7 +161,7 @@ export async function handleDemoRequest(method, path, body) {
   }
 
   if (method === "POST" && cleanPath === "/contact") {
-    return { data: { ok: true, demo: true }, headers: new Headers() };
+    return { data: { ok: true, demo: true, consent_at: new Date().toISOString() }, headers: new Headers() };
   }
 
   if (method === "POST" && cleanPath === "/orders") {

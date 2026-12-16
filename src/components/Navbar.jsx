@@ -27,6 +27,7 @@ const CLINIC_LINKS = [
   { label: "About the clinic", to: "/about" },
   { label: "Our services", to: "/services" },
   { label: "Blog", to: "/blogs" },
+  { label: "Clinic gallery", to: "/gallery" },
   { label: "Hearing aid styles", to: "/hearing-aid-styles" },
   { label: "Book a hearing test", to: "/contact" },
 ];

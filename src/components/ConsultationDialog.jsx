@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle2,
@@ -31,6 +32,9 @@ const EMPTY = {
   service: DEFAULT_SERVICE,
   preferred: "",
   message: "",
+  consent: false,
+  isMinor: false,
+  guardianConsent: false,
 };
 
 const TRUST_POINTS = [
@@ -129,6 +133,12 @@ export default function ConsultationDialog({
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       next.email = "Enter a valid email address.";
     }
+    if (!form.consent) {
+      next.consent = "Please accept the Privacy Notice before submitting.";
+    }
+    if (form.isMinor && !form.guardianConsent) {
+      next.guardianConsent = "Parent or legal guardian consent is required for under-18 bookings.";
+    }
     return next;
   }
 
@@ -147,10 +157,15 @@ export default function ConsultationDialog({
     setSending(true);
     try {
       await api.post("/contact", {
+        source: "consultation",
         name: form.name.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
         message: lines.join("\n"),
+        consent: form.consent,
+        consent_version: "2026-12",
+        is_minor: form.isMinor,
+        guardian_consent: form.isMinor ? form.guardianConsent : false,
       });
       setSent(true);
     } catch (requestError) {
@@ -338,9 +353,69 @@ export default function ConsultationDialog({
                   rows={3}
                   value={form.message}
                   onChange={(event) => update("message", event.target.value)}
-                  placeholder="Share symptoms, age group, or device questions…"
+                  placeholder="Share preferred appointment notes (keep detailed clinical symptoms for your clinic visit)…"
                 />
               </label>
+
+              <label className="checkout-consent checkout-consent--subtle">
+                <input
+                  type="checkbox"
+                  checked={form.isMinor}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      isMinor: event.target.checked,
+                      guardianConsent: event.target.checked ? current.guardianConsent : false,
+                    }))
+                  }
+                />
+                <span>Booking for a patient under 18 years of age.</span>
+              </label>
+
+              {form.isMinor && (
+                <>
+                  <label
+                    className={
+                      errors.guardianConsent ? "checkout-consent has-error" : "checkout-consent"
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      checked={form.guardianConsent}
+                      onChange={(event) => {
+                        update("guardianConsent", event.target.checked);
+                        setErrors((current) => ({ ...current, guardianConsent: "" }));
+                      }}
+                    />
+                    <span>
+                      I confirm I am the parent or lawful guardian consenting to book care for this
+                      minor under the DPDP Act 2023. *
+                    </span>
+                  </label>
+                  {errors.guardianConsent && (
+                    <em className="field__error">{errors.guardianConsent}</em>
+                  )}
+                </>
+              )}
+
+              <label className={errors.consent ? "checkout-consent has-error" : "checkout-consent"}>
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(event) => {
+                    update("consent", event.target.checked);
+                    setErrors((current) => ({ ...current, consent: "" }));
+                  }}
+                />
+                <span>
+                  I accept the{" "}
+                  <Link to="/privacy" onClick={onClose}>
+                    Privacy Policy (DPDP Notice)
+                  </Link>{" "}
+                  and consent to {contact.legalName} contacting me to schedule this appointment. *
+                </span>
+              </label>
+              {errors.consent && <em className="field__error">{errors.consent}</em>}
 
               {error && (
                 <div className="consult__fallback">

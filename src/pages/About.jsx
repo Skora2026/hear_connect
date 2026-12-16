@@ -12,8 +12,11 @@ import { useSite } from "../context/SiteContext.jsx";
 import { CLINIC_NAME, resolveClinicContact } from "../format.js";
 import VideoBand from "../components/VideoBand.jsx";
 import { FeatureSectionWithCardGradient } from "../components/ui/FeatureSectionWithCardGradient.jsx";
+import { GALLERY } from "../gallery.js";
 import GalleryCarousel from "../components/GalleryCarousel.jsx";
 import usePageMeta from "../usePageMeta.js";
+
+const CLINIC_PHOTOS = GALLERY.filter((item) => item.category !== "Our team");
 
 const VALUES = [
   {
@@ -197,7 +200,7 @@ export default function About() {
         </div>
       </section>
 
-      <GalleryCarousel />
+      <GalleryCarousel id="about-gallery" items={CLINIC_PHOTOS} />
 
       <section className="section section--ink section--beam-glass">
         <div className="wrap">

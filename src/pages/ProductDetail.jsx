@@ -15,7 +15,7 @@ import api, { apiError, mediaUrl, sizedMedia } from "../api";
 import { useSite } from "../context/SiteContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { formatPrice, telHref } from "../format.js";
-import { isOnRequest, SPEC_ROWS } from "../catalog.js";
+import { isOnRequest, indicativePriceLabel, SPEC_ROWS } from "../catalog.js";
 import ProductCard from "../components/ProductCard.jsx";
 import ProductVisual, { hasRealImage } from "../components/ProductVisual.jsx";
 import usePageMeta from "../usePageMeta.js";
@@ -241,7 +241,7 @@ export default function ProductDetail() {
 
             {onRequest ? (
               <div className="product-info__price">
-                <strong>Price on request</strong>
+                <strong>{indicativePriceLabel(product)}</strong>
               </div>
             ) : (
               <div className="product-info__price">
@@ -252,10 +252,10 @@ export default function ProductDetail() {
             )}
             <p className="product-info__tax">
               {onRequest
-                ? "The clinic confirms the exact model and price at your fitting, once your audiogram is in front of us."
+                ? "Billed in Indian Rupees (INR), inclusive of applicable taxes. Exact technology tier & final quote confirmed in writing at fitting."
                 : product.category === "Hearing Aids"
-                  ? "Starting MRP per unit, inclusive of taxes. Exact technology level is matched to your audiogram."
-                  : "MRP per unit, inclusive of all taxes."}
+                  ? "Starting MRP in INR per unit, inclusive of taxes. Exact technology level is matched to your audiogram."
+                  : "MRP in INR per unit, inclusive of all taxes."}
             </p>
 
             {paragraphs.length > 0 && (

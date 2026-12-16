@@ -2,37 +2,55 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GALLERY } from "../gallery.js";
 
-const AUTO_ADVANCE_MS = 4500;
-
 export default function GalleryCarousel({
+  items = GALLERY,
+  id = "gallery-carousel",
+  standalone = false,
   title = "Inside Hear Connect, Greater Noida West.",
   subtitle = "Sound-treated audiometry, speech therapy rooms, and the fitting desk where every assessment and trial takes place.",
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(null);
-
-  const step = (delta) => {
-    setActiveIndex((i) => (i + delta + GALLERY.length) % GALLERY.length);
-  };
+  const thumbsRef = useRef(null);
+  const slides = items.length ? items : GALLERY;
+  const active = slides[activeIndex] || slides[0];
+  const headingId = `${id}-heading`;
 
   useEffect(() => {
-    if (isPaused) return undefined;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const strip = thumbsRef.current;
+    const thumb = strip?.querySelector(".is-active");
+    if (!strip || !thumb) return;
+    if (strip.scrollWidth - strip.clientWidth < 4) return;
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((i) => (i + 1) % GALLERY.length);
-    }, AUTO_ADVANCE_MS);
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
+    const stripBox = strip.getBoundingClientRect();
+    const thumbBox = thumb.getBoundingClientRect();
+    const left = thumbBox.left - stripBox.left + strip.scrollLeft;
+    const target = left - (strip.clientWidth - thumbBox.width) / 2;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    strip.scrollTo({
+      left: Math.max(0, target),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [activeIndex]);
+
+  function go(delta) {
+    setActiveIndex((index) => (index + delta + slides.length) % slides.length);
+  }
 
   function handleKeyDown(event) {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      step(-1);
+      go(-1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      step(1);
+      go(1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setActiveIndex(slides.length - 1);
     }
   }
 
@@ -45,20 +63,18 @@ export default function GalleryCarousel({
     const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
     const diff = touchStartX.current - endX;
     touchStartX.current = null;
-    if (Math.abs(diff) > 40) step(diff > 0 ? 1 : -1);
+    if (Math.abs(diff) > 40) go(diff > 0 ? 1 : -1);
   }
 
   return (
     <section
-      className="section section--paper gallery-carousel-section"
-      aria-labelledby="gallery-carousel-heading"
+      className={`section gallery-carousel-section${standalone ? " gallery-carousel-section--page" : ""}`}
+      aria-labelledby={headingId}
     >
       <div className="wrap">
         <div className="section-head">
-          <div>
-            <span className="eyebrow">Clinic gallery</span>
-            <h2 id="gallery-carousel-heading">{title}</h2>
-          </div>
+          <span className="eyebrow eyebrow--light">Clinic gallery</span>
+          <h2 id={headingId}>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
 
@@ -69,65 +85,78 @@ export default function GalleryCarousel({
           aria-label="Clinic photo gallery"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsPaused(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false);
-          }}
         >
           <div
             className="gallery-carousel__viewport"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
-            {GALLERY.map((item, index) => {
-              const active = index === activeIndex;
-              return (
-                <figure
-                  key={item.src}
-                  className={`gallery-carousel__slide${active ? " is-active" : ""}`}
-                  aria-hidden={!active}
-                >
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    width={1600}
-                    height={1200}
-                  />
-                  <figcaption className="gallery-carousel__caption">
-                    <span className="gallery-carousel__badge">{item.title}</span>
-                    <p className="gallery-carousel__title">{item.caption}</p>
-                  </figcaption>
-                </figure>
-              );
-            })}
+            <div
+              className="gallery-carousel__track"
+              style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
+            >
+              {slides.map((item, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <figure
+                    key={item.src}
+                    className={`gallery-carousel__slide${isActive ? " is-active" : ""}`}
+                    aria-hidden={!isActive}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${index + 1} of ${slides.length}: ${item.title}`}
+                  >
+                    <img
+                      src={item.src}
+                      alt={item.alt}
+                      width={item.width || 1600}
+                      height={item.height || 1200}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchpriority={index === 0 ? "high" : "low"}
+                      style={item.position ? { objectPosition: item.position } : undefined}
+                    />
+                  </figure>
+                );
+              })}
+            </div>
 
-            <span className="gallery-carousel__counter" aria-live="polite">
-              {activeIndex + 1} / {GALLERY.length}
+            <span className="gallery-carousel__counter">
+              {activeIndex + 1} / {slides.length}
             </span>
 
             <button
               type="button"
               className="gallery-carousel__nav gallery-carousel__nav--prev"
-              onClick={() => step(-1)}
+              onClick={() => go(-1)}
               aria-label="Previous photo"
             >
-              <ChevronLeft size={20} aria-hidden="true" />
+              <ChevronLeft size={22} aria-hidden="true" />
             </button>
             <button
               type="button"
               className="gallery-carousel__nav gallery-carousel__nav--next"
-              onClick={() => step(1)}
+              onClick={() => go(1)}
               aria-label="Next photo"
             >
-              <ChevronRight size={20} aria-hidden="true" />
+              <ChevronRight size={22} aria-hidden="true" />
             </button>
           </div>
 
-          <div className="gallery-carousel__thumbs" role="tablist" aria-label="Choose a clinic photo">
-            {GALLERY.map((item, index) => (
+          <div className="gallery-carousel__meta">
+            <span className="gallery-carousel__badge">{active.category}</span>
+            <p className="gallery-carousel__title" aria-live="polite">
+              {active.title}
+            </p>
+            <p className="sr-only">{active.caption}</p>
+          </div>
+
+          <div
+            className="gallery-carousel__thumbs"
+            role="tablist"
+            aria-label="Choose a clinic photo"
+            ref={thumbsRef}
+          >
+            {slides.map((item, index) => (
               <button
                 key={item.src}
                 type="button"
@@ -135,9 +164,16 @@ export default function GalleryCarousel({
                 aria-selected={index === activeIndex}
                 className={`gallery-carousel__thumb${index === activeIndex ? " is-active" : ""}`}
                 onClick={() => setActiveIndex(index)}
-                aria-label={`${item.title} (${index + 1} of ${GALLERY.length})`}
+                aria-label={`${item.title} (${index + 1} of ${slides.length})`}
               >
-                <img src={item.src} alt="" width={160} height={120} loading="lazy" />
+                <img
+                  src={item.src}
+                  alt=""
+                  width={160}
+                  height={120}
+                  loading="lazy"
+                  style={item.position ? { objectPosition: item.position } : undefined}
+                />
               </button>
             ))}
           </div>

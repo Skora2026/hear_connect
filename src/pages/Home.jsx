@@ -20,6 +20,7 @@ import Hero from "../components/Hero.jsx";
 import TrustWarp from "../components/TrustWarp.jsx";
 import VideoBand from "../components/VideoBand.jsx";
 import ClinicServices from "../components/ClinicServices.jsx";
+import TestimonialsBand from "../components/TestimonialsBand.jsx";
 import { CredentialsBand, SpeechTherapyBand, StyleStrip } from "../components/ClinicSections.jsx";
 import Timeline from "../components/ui/Timeline.jsx";
 import { VISIT_STEPS } from "../clinicContent.js";
@@ -400,6 +401,8 @@ export default function Home() {
       )}
 
       <CredentialsBand settings={settings} />
+
+      <TestimonialsBand />
 
       <section className="section">
         <div className="wrap clinic-band">

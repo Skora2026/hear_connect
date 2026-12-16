@@ -4,7 +4,7 @@ import { CalendarCheck, Check, Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
 import { formatPrice } from "../format.js";
-import { isOnRequest } from "../catalog.js";
+import { isOnRequest, indicativePriceLabel } from "../catalog.js";
 import ProductVisual from "./ProductVisual.jsx";
 
 const SAVED_KEY = "hc_saved_products";
@@ -69,11 +69,11 @@ export function ProductCardTags({ tags }) {
   );
 }
 
-export function ProductCardPrice({ price, mrp, onRequest }) {
+export function ProductCardPrice({ product, price, mrp, onRequest }) {
   if (onRequest) {
     return (
       <div className="product-card__price">
-        <strong className="product-card__price-request">Price on request</strong>
+        <strong className="product-card__price-request">{indicativePriceLabel(product)}</strong>
       </div>
     );
   }
@@ -176,7 +176,7 @@ export default function ProductCard({ product, badge, tags }) {
       </div>
 
       <div className="product-card__footer">
-        <ProductCardPrice price={price} mrp={mrp} onRequest={onRequest} />
+        <ProductCardPrice product={product} price={price} mrp={mrp} onRequest={onRequest} />
         <ProductCardActions product={product} onRequest={onRequest} outOfStock={outOfStock} />
       </div>
     </article>

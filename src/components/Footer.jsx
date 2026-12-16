@@ -72,20 +72,20 @@ export default function Footer() {
 
   const credits = [
     {
-      lead: "Hearing tests & clinic-fitted aids · ",
-      label: "Greater Noida West",
-      href: contact.directionsUrl,
+      lead: `${contact.legalName} · LLPIN ${contact.llpin} · `,
+      label: `GSTIN ${contact.gstin}`,
+      tail: " · All prices in INR",
     },
     {
-      lead: "Call ",
+      lead: "Hours & bookings: ",
       label: contact.phone,
       href: contact.telUrl,
-      tail: settings.hours ? ` · ${settings.hours}` : "",
+      tail: ` · ${contact.hoursDisplay}`,
     },
     {
-      lead: settings.gstin ? `GSTIN ${settings.gstin} · ` : "",
-      label: "UPI & clinic-verified billing",
-      tail: " · All rights reserved",
+      lead: "Clinic & Registered Office: ",
+      label: "Greater Noida West, UP",
+      href: contact.directionsUrl,
     },
     {
       lead: "Created by ",
@@ -109,6 +109,7 @@ export default function Footer() {
         { label: "About the clinic", href: "/about" },
         { label: "Our services", href: "/services" },
         { label: "Blog", href: "/blogs" },
+        { label: "Clinic gallery", href: "/gallery" },
         { label: "Book a hearing test", href: "/contact" },
         { label: "Contact & directions", href: "/contact" },
       ],
@@ -116,10 +117,11 @@ export default function Footer() {
     {
       title: "Support",
       links: [
-        { label: "Shipping & returns", href: "/shipping-returns" },
-        { label: "Frequently asked", href: "/faq" },
+        { label: "Cancellation & refund policy", href: "/refund-policy" },
+        { label: "Shipping & delivery", href: "/shipping-returns" },
         { label: "Privacy policy", href: "/privacy" },
-        { label: "Terms", href: "/terms" },
+        { label: "Terms of service", href: "/terms" },
+        { label: "Frequently asked", href: "/faq" },
       ],
     },
   ];
@@ -128,7 +130,7 @@ export default function Footer() {
     <BeamWordmarkFooter
       brand="Hear Connect"
       wordmark="Hear Connect"
-      company={CLINIC_NAME}
+      company={`${contact.legalName} (${CLINIC_NAME})`}
       year={year}
       socials={socials}
       credits={credits}

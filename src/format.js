@@ -51,6 +51,9 @@ export const CLINIC_DEFAULTS = {
   email: "hearconnectllp@gmail.com",
   address:
     "Shop No. 26, MB Plaza, Bisrakh, Near ACE Divino, Greater Noida West, Sector-1, Gautam Buddh Nagar (U.P.)",
+  registeredAddress:
+    "202, Tower Lotus 1, Aimnabad, Greater Noida West, Bisrakh, Gautam Buddha Nagar, Uttar Pradesh 201306",
+  hoursFallback: "By appointment · Call +91 92890 40953 for same-week clinic timings",
   mapLink:
     "https://www.google.com/maps?q=Hear+Connect+Speech+%26+Hearing+Clinic,+Shop+No.+26,+MB+Plaza,+Bisrakh,+Greater+Noida+West,+Sector-1,+Gautam+Buddh+Nagar,+Uttar+Pradesh",
 };
@@ -65,6 +68,7 @@ export function resolveClinicContact(settings = {}) {
   return {
     clinicName: CLINIC_NAME,
     legalName: settings.legal_name || CLINIC_DEFAULTS.legalName,
+    llpin: "ACO-3389",
     gstin: settings.gstin || CLINIC_DEFAULTS.gstin,
     udyamNo: settings.udyam_no || CLINIC_DEFAULTS.udyamNo,
     contactName: settings.contact_name || CLINIC_DEFAULTS.contactName,
@@ -74,8 +78,10 @@ export function resolveClinicContact(settings = {}) {
     phone,
     email,
     address,
+    registeredAddress: CLINIC_DEFAULTS.registeredAddress,
     mapLink,
     hours: settings.hours || "",
+    hoursDisplay: settings.hours || CLINIC_DEFAULTS.hoursFallback,
     whatsapp: settings.whatsapp || "",
     instagram: settings.instagram || "",
     facebook: settings.facebook || "",

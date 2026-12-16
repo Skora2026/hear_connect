@@ -45,6 +45,20 @@ export function isOnRequest(product) {
   return !(Number(product?.price) > 0);
 }
 
+/** Verified indicative INR price bands from clinic catalogues for audiogram-quoted models. */
+const INDICATIVE_INR = {
+  "unitron-moxi-v-312": "Est. ₹65,000 – ₹2,85,000 / unit (INR)",
+  "unitron-moxi-v-rt": "Est. ₹1,30,000 – ₹6,00,000 / pair (INR)",
+  "unitron-moxi-s-rt": "Est. ₹1,55,000 – ₹6,25,000 / pair (INR)",
+  "unitron-stride-v-m": "Est. ₹50,000 – ₹2,90,000 / unit (INR)",
+  "unitron-stride-v-sp": "Est. ₹50,000 – ₹2,90,000 / unit (INR)",
+};
+
+export function indicativePriceLabel(product) {
+  if (!isOnRequest(product)) return "";
+  return INDICATIVE_INR[product?.slug] || "Quoted in INR at fitting";
+}
+
 /**
  * Collapse the long "style" string into the family a shopper actually filters by.
  * "Receiver-in-canal (RIC), size 312 battery" -> "Receiver-in-canal".

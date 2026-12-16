@@ -69,7 +69,8 @@ export default function Services() {
           <h1>Hearing, speech and ear care — all under one plan.</h1>
           <p>
             Every service starts with an assessment and ends with a written plan you can share with
-            your family, school or doctor. No packages, no upselling.
+            your family, school or doctor. All consultation and therapy charges are billed in Indian
+            Rupees (INR) and confirmed transparently before scheduling — no hidden packages.
           </p>
         </div>
       </section>

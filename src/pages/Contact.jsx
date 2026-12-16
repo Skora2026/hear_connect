@@ -18,7 +18,15 @@ import { CLINIC_NAME, resolveClinicContact, whatsappHref } from "../format.js";
 import { FeatureSectionWithCardGradient } from "../components/ui/FeatureSectionWithCardGradient.jsx";
 import usePageMeta from "../usePageMeta.js";
 
-const EMPTY = { name: "", phone: "", email: "", message: "" };
+const EMPTY = {
+  name: "",
+  phone: "",
+  email: "",
+  message: "",
+  consent: false,
+  isMinor: false,
+  guardianConsent: false,
+};
 
 const PREP_ITEMS = [
   {
@@ -69,6 +77,12 @@ export default function Contact() {
     if (form.message.trim().length < 10) {
       next.message = "A sentence or two helps us route your message.";
     }
+    if (!form.consent) {
+      next.consent = "Please accept the Privacy Notice before sending your enquiry.";
+    }
+    if (form.isMinor && !form.guardianConsent) {
+      next.guardianConsent = "Parent or legal guardian consent is required for patients under 18.";
+    }
     return next;
   }
 
@@ -84,10 +98,15 @@ export default function Contact() {
     setSending(true);
     try {
       await api.post("/contact", {
+        source: "contact",
         name: form.name.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
         message: form.message.trim(),
+        consent: form.consent,
+        consent_version: "2026-12",
+        is_minor: form.isMinor,
+        guardian_consent: form.isMinor ? form.guardianConsent : false,
       });
       setSubmitted(true);
       setForm(EMPTY);
@@ -241,6 +260,65 @@ export default function Contact() {
                 {errors.message && <em className="field__error">{errors.message}</em>}
               </label>
 
+              <label className="checkout-consent checkout-consent--subtle">
+                <input
+                  type="checkbox"
+                  checked={form.isMinor}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      isMinor: event.target.checked,
+                      guardianConsent: event.target.checked ? current.guardianConsent : false,
+                    }))
+                  }
+                />
+                <span>This enquiry is for a patient under 18 years of age.</span>
+              </label>
+
+              {form.isMinor && (
+                <>
+                  <label
+                    className={
+                      errors.guardianConsent ? "checkout-consent has-error" : "checkout-consent"
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      checked={form.guardianConsent}
+                      onChange={(event) => {
+                        update("guardianConsent", event.target.checked);
+                        setErrors((current) => ({ ...current, guardianConsent: "" }));
+                      }}
+                    />
+                    <span>
+                      I confirm I am the parent or lawful guardian consenting to submit this minor&rsquo;s
+                      details under the DPDP Act 2023. *
+                    </span>
+                  </label>
+                  {errors.guardianConsent && (
+                    <em className="field__error">{errors.guardianConsent}</em>
+                  )}
+                </>
+              )}
+
+              <label className={errors.consent ? "checkout-consent has-error" : "checkout-consent"}>
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(event) => {
+                    update("consent", event.target.checked);
+                    setErrors((current) => ({ ...current, consent: "" }));
+                  }}
+                />
+                <span>
+                  I have read the{" "}
+                  <Link to="/privacy">Privacy Policy (DPDP Notice)</Link> and consent to{" "}
+                  {contact.legalName} using my contact details to respond to this enquiry. You may
+                  withdraw consent anytime. *
+                </span>
+              </label>
+              {errors.consent && <em className="field__error">{errors.consent}</em>}
+
               <div className="contact-form__foot">
                 <button className="button" type="submit" disabled={sending}>
                   {sending ? "Sending…" : "Send message"} <ArrowRight size={16} aria-hidden="true" />
@@ -282,19 +360,24 @@ export default function Contact() {
                   <li>
                     <MapPin size={17} aria-hidden="true" />
                     <span>
-                      <span>Address</span>
+                      <span>Clinic address</span>
                       <p>{contact.address}</p>
                     </span>
                   </li>
-                  {contact.hours && (
-                    <li>
-                      <Clock size={17} aria-hidden="true" />
-                      <span>
-                        <span>Hours</span>
-                        <p>{contact.hours}</p>
-                      </span>
-                    </li>
-                  )}
+                  <li>
+                    <MapPin size={17} aria-hidden="true" />
+                    <span>
+                      <span>Registered office ({contact.legalName})</span>
+                      <p>{contact.registeredAddress}</p>
+                    </span>
+                  </li>
+                  <li>
+                    <Clock size={17} aria-hidden="true" />
+                    <span>
+                      <span>Hours &amp; support SLA</span>
+                      <p>{contact.hoursDisplay} · Same-working-day email &amp; phone support</p>
+                    </span>
+                  </li>
                 </ul>
 
                 <div className="contact-card__actions">
@@ -325,9 +408,14 @@ export default function Contact() {
                 </div>
 
                 <div className="brand-band__tags contact-card__tags">
+                  <span>LLPIN {contact.llpin}</span>
                   <span>GSTIN {contact.gstin}</span>
                   <span>{contact.udyamNo}</span>
+                  <span>RCI {contact.rciRegNo}</span>
                 </div>
+                <p className="contact-grievance">
+                  Grievance Officer: {contact.contactName} ({contact.email} · {contact.phone})
+                </p>
 
                 {(contact.instagram || contact.facebook) && (
                   <div className="contact-socials">

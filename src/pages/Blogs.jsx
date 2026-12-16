@@ -6,7 +6,7 @@ import { useSite } from "../context/SiteContext.jsx";
 import { formatPostDate } from "../content.js";
 import usePageMeta from "../usePageMeta.js";
 
-const FALLBACK_IMAGE = "/media/gallery/audeo-infinio-pair.webp";
+const FALLBACK_IMAGE = "/media/blog/when-should-you-book-a-hearing-test.webp";
 
 export default function Blogs() {
   const { openConsultation } = useSite();

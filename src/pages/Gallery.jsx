@@ -5,6 +5,9 @@ export default function Gallery() {
   usePageMeta("Gallery", "Hear Connect clinic gallery featuring real clinic photos");
 
   return (
-    <GalleryCarousel />
+    <>
+      <h1 className="sr-only">Clinic gallery</h1>
+      <GalleryCarousel standalone />
+    </>
   );
 }

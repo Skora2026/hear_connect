@@ -7,28 +7,28 @@ export const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, 
 export const MEDIA_URL = (import.meta.env.VITE_MEDIA_URL || "").replace(/\/+$/, "");
 const ALLOW_DEMO = import.meta.env.VITE_DEMO_MODE === "true";
 
-export const TOKEN_KEY = "hc_admin_token";
-export const ADMIN_KEY = "hc_admin";
+// Wipe any legacy token/profile keys that older builds may have left in localStorage.
+try {
+  localStorage.removeItem("hc_admin_token");
+  localStorage.removeItem("hc_admin");
+} catch {
+  // Storage may be disabled in private windows.
+}
 
 function handleUnauthorized(status, path) {
   const isLogin = path.includes("/admin/login");
-  if (status === 401 && !isLogin && localStorage.getItem(TOKEN_KEY)) {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(ADMIN_KEY);
-    if (window.location.pathname.startsWith("/admin")) {
-      window.location.href = "/admin/login";
-    }
+  const isSessionProbe = path.includes("/admin/me");
+  if (status === 401 && !isLogin && !isSessionProbe && window.location.pathname.startsWith("/admin")) {
+    window.location.href = "/admin/login";
   }
 }
 
 async function request(method, path, body) {
   const headers = {};
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) headers.Authorization = `Bearer ${token}`;
-
   const init = {
     method,
     headers,
+    credentials: "include",
     signal: AbortSignal.timeout(20000),
   };
 
@@ -80,12 +80,8 @@ async function request(method, path, body) {
 }
 
 async function fetchBlob(path) {
-  const headers = {};
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) headers.Authorization = `Bearer ${token}`;
-
   const response = await fetch(`${API_URL}${path}`, {
-    headers,
+    credentials: "include",
     signal: AbortSignal.timeout(20000),
   });
 
@@ -99,35 +95,39 @@ async function fetchBlob(path) {
   return response.blob();
 }
 
+export function apiError(error, fallback = "Something went wrong") {
+  const message = error?.response?.data?.error;
+  if (message) return message;
+  if (error?.name === "AbortError") return "The request timed out. Please try again.";
+  return fallback;
+}
+
+export function mediaUrl(src) {
+  if (!src) return "";
+  if (src.startsWith("http://") || src.startsWith("https://")) return src;
+  if (src.startsWith("/uploads")) return `${MEDIA_URL}${src}`;
+  return src;
+}
+
+/**
+ * Derive a width variant (-800.webp, -160.webp) for imported catalogue media.
+ * Admin-uploaded files under /uploads/ or external URLs stay untouched.
+ */
+export function sizedMedia(src, width) {
+  if (!src || !width) return mediaUrl(src);
+  if (typeof src === "string" && src.startsWith("/media/") && /\.webp$/i.test(src)) {
+    return mediaUrl(String(src).replace(/\.webp$/i, `-${width}.webp`));
+  }
+  return mediaUrl(src);
+}
+
 const api = {
   get: (path) => request("GET", path),
   post: (path, body) => request("POST", path, body),
   put: (path, body) => request("PUT", path, body),
   patch: (path, body) => request("PATCH", path, body),
   delete: (path) => request("DELETE", path),
-  blob: (path) => fetchBlob(path),
+  getBlob: (path) => fetchBlob(path),
 };
-
-/** Turn a stored image path like /uploads/a.png into a full URL. */
-export function mediaUrl(src) {
-  if (!src) return "";
-  if (/^https?:\/\//.test(src)) return src;
-  return `${MEDIA_URL}${src}`;
-}
-
-/**
- * Catalogue images are imported at three widths (1400 / 800 / 160) by `npm run media:import`.
- * Admin uploads keep their single file, so only /media paths are rewritten.
- */
-export function sizedMedia(src, width) {
-  if (!src || !width) return mediaUrl(src);
-  if (!String(src).startsWith("/media/") || !/\.webp$/i.test(src)) return mediaUrl(src);
-  return mediaUrl(String(src).replace(/\.webp$/i, `-${width}.webp`));
-}
-
-/** Human readable message from an API error. */
-export function apiError(error, fallback = "Something went wrong. Please try again.") {
-  return error?.response?.data?.error || fallback;
-}
 
 export default api;
