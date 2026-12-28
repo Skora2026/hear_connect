@@ -2,9 +2,25 @@ import { useEffect, useMemo, useState } from "react";
 import api, { apiError, mediaUrl } from "../api";
 
 const FIELDS = [
-  { key: "phone", label: "Clinic phone", placeholder: "+91 98765 43210" },
-  { key: "email", label: "Clinic email", placeholder: "care@hearconnect.in" },
-  { key: "whatsapp", label: "WhatsApp number", placeholder: "+919876543210" },
+  { key: "legal_name", label: "Registered name", placeholder: "Legal entity name" },
+  { key: "llpin", label: "LLPIN", placeholder: "LLPIN" },
+  { key: "incorporated_on", label: "Incorporated on", placeholder: "Date of incorporation" },
+  { key: "dpiit_no", label: "DPIIT Startup India no.", placeholder: "DPIIT certificate number" },
+  { key: "dpiit_registered_on", label: "DPIIT recognised on", placeholder: "Date" },
+  { key: "gstin", label: "GSTIN", placeholder: "GST number" },
+  { key: "gst_registered_on", label: "GST registered on", placeholder: "Date" },
+  { key: "udyam_no", label: "Udyam / MSME number", placeholder: "UDYAM-XX-00-0000000" },
+  { key: "contact_name", label: "Clinician name", placeholder: "Clinician full name" },
+  {
+    key: "contact_title",
+    label: "Clinician designation",
+    placeholder: "Audiologist & Speech Language Pathologist",
+  },
+  { key: "rci_reg_no", label: "RCI registration no.", placeholder: "RCI registration number" },
+  { key: "upisha_reg_no", label: "UPISHA registration no.", placeholder: "UPISHA registration number" },
+  { key: "phone", label: "Clinic phone", placeholder: "+91 00000 00000" },
+  { key: "email", label: "Clinic email", placeholder: "name@example.com" },
+  { key: "whatsapp", label: "WhatsApp number", placeholder: "+910000000000" },
   { key: "hours", label: "Opening hours", placeholder: "Mon – Sat, 9:30 AM – 7:00 PM" },
   { key: "upi_id", label: "UPI ID", placeholder: "hearconnect@upi" },
   { key: "map_link", label: "Google Maps link", placeholder: "https://maps.google.com/..." },
@@ -19,6 +35,9 @@ export default function AdminSettings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const qrPreview = useMemo(() => (qrFile ? URL.createObjectURL(qrFile) : ""), [qrFile]);
 
@@ -59,6 +78,7 @@ export default function AdminSettings() {
     const payload = new FormData();
     FIELDS.forEach((field) => payload.append(field.key, form[field.key] ?? ""));
     payload.append("address", form.address ?? "");
+    payload.append("registered_address", form.registered_address ?? "");
     if (qrFile) payload.append("payment_qr_image", qrFile);
 
     try {
@@ -70,6 +90,20 @@ export default function AdminSettings() {
       setError(apiError(requestError, "Could not save settings."));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleTestEmail() {
+    setEmailNotice("");
+    setEmailError("");
+    setTestingEmail(true);
+    try {
+      const { data } = await api.post("/admin/test-email");
+      setEmailNotice(`Test email sent to ${data.to}. Check that inbox in a minute.`);
+    } catch (requestError) {
+      setEmailError(apiError(requestError, "Could not send the test email."));
+    } finally {
+      setTestingEmail(false);
     }
   }
 
@@ -114,6 +148,15 @@ export default function AdminSettings() {
           />
         </label>
 
+        <label className="admin-field">
+          <span>Registered office address</span>
+          <textarea
+            rows="3"
+            value={form.registered_address ?? ""}
+            onChange={(event) => update("registered_address", event.target.value)}
+          />
+        </label>
+
         <h2>Payment QR</h2>
         <p className="admin-muted">
           Shown on the payment page after checkout. Upload the UPI QR from your payment app.
@@ -141,6 +184,28 @@ export default function AdminSettings() {
           </button>
         </div>
       </form>
+
+      <section className="admin-card admin-form">
+        <h2>Email notifications</h2>
+        <p className="admin-muted">
+          Order updates, enquiry alerts and the contact form send email using the SMTP settings
+          in server/.env. Website enquiries are always saved in Enquiries, even when email fails.
+        </p>
+
+        {emailNotice && <div className="admin-alert admin-alert--success">{emailNotice}</div>}
+        {emailError && <div className="admin-alert admin-alert--error">{emailError}</div>}
+
+        <div className="admin-form__actions">
+          <button
+            className="admin-button"
+            type="button"
+            onClick={handleTestEmail}
+            disabled={testingEmail}
+          >
+            {testingEmail ? "Sending test email…" : "Send test email"}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

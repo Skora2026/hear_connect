@@ -97,7 +97,7 @@
 
 .cart-suggestions__head h2 {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .cart-suggestions__head span {
@@ -186,7 +186,7 @@
 
 .summary-row--total strong {
   font-size: 1.25rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .summary-note {
@@ -371,7 +371,7 @@
 
 .pay-box__amount {
   font-size: 1.85rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--ink-900);
   font-variant-numeric: tabular-nums;
@@ -666,5 +666,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- About / story ---------- */
+.checkout-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.checkout-consent.has-error {
+  border-color: var(--danger);
+}
+
+.checkout-consent--subtle {
+  margin-bottom: 10px;
+  background: transparent;
+}
+
+.checkout-consent input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--brand);
+}
+
+.checkout-consent a {
+  color: var(--brand);
+  font-weight: 500;
+  text-decoration: underline;
+}
 

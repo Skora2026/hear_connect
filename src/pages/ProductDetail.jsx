@@ -11,24 +11,29 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
-import api, { apiError, mediaUrl } from "../api";
+import api, { apiError, mediaUrl, sizedMedia } from "../api";
 import { useSite } from "../context/SiteContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { formatPrice, telHref } from "../format.js";
+import { isOnRequest, indicativePriceLabel, SPEC_ROWS } from "../catalog.js";
 import ProductCard from "../components/ProductCard.jsx";
 import ProductVisual, { hasRealImage } from "../components/ProductVisual.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 const BOX_BY_CATEGORY = {
-  "Hearing Aids": ["Hearing aid", "Charging case or batteries", "Domes and cleaning tool", "User guide"],
-  Accessories: ["Product", "Care instructions", "Clinic service card"],
-  "Speech Therapy": ["Practice kit", "Activity guide", "Clinic review sheet"],
+  "Hearing Aids": [
+    "Hearing aids (a pair unless you order otherwise)",
+    "Charging case or a pack of batteries, depending on the model",
+    "Domes, receivers and the cleaning tool",
+    "Manufacturer user guide",
+  ],
+  Accessories: ["Product", "Charging dock and cable where supplied", "Quick start guide"],
 };
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { settings } = useSite();
+  const { settings, openConsultation } = useSite();
   const { addItem, openCart, products } = useCart();
 
   const [product, setProduct] = useState(null);
@@ -55,7 +60,8 @@ export default function ProductDetail() {
       ? String(product.description || "").replace(/\s+/g, " ").slice(0, 155) ||
           `${product.name} from Hear Connect Speech & Hearing Clinic.`
       : "Product details from Hear Connect Speech & Hearing Clinic.",
-    product && hasRealImage(product) ? mediaUrl(product.image) : null
+    product && hasRealImage(product) ? mediaUrl(product.image) : null,
+    { noindex: !loading && !product }
   );
 
   useEffect(() => {
@@ -86,6 +92,7 @@ export default function ProductDetail() {
 
   useEffect(() => {
     if (!product) return undefined;
+    const priced = Number(product.price) > 0;
     const payload = {
       "@context": "https://schema.org",
       "@type": "Product",
@@ -93,13 +100,18 @@ export default function ProductDetail() {
       description: product.description || product.name,
       sku: String(product.id),
       category: product.category,
+      brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
       image: hasRealImage(product) ? mediaUrl(product.image) : `${window.location.origin}/og-hero.jpg`,
-      offers: {
-        "@type": "Offer",
-        priceCurrency: "INR",
-        price: Number(product.price) || 0,
-        availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      },
+      // Devices are quoted at the fitting, so there is no price to publish for them.
+      offers: priced
+        ? {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: Number(product.price),
+            availability:
+              product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          }
+        : undefined,
     };
     const script = document.createElement("script");
     script.type = "application/ld+json";
@@ -137,8 +149,9 @@ export default function ProductDetail() {
   const useRealGallery = hasRealImage(product) || images.some((image) => !String(image).includes("placehold.co"));
   const price = Number(product.price) || 0;
   const mrp = Number(product.mrp) || 0;
-  const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
-  const outOfStock = product.stock === 0;
+  const onRequest = isOnRequest(product);
+  const off = !onRequest && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  const outOfStock = !onRequest && product.stock === 0;
   const lowStock = product.stock > 0 && product.stock <= 5;
   const paragraphs = String(product.description || "")
     .split("\n")
@@ -172,7 +185,7 @@ export default function ProductDetail() {
           <div className="gallery">
             <div className="gallery__main">
               {useRealGallery && main ? (
-                <img src={mediaUrl(main)} alt={product.name} />
+                <img src={mediaUrl(main)} alt={product.name} width={1400} height={1400} />
               ) : (
                 <ProductVisual product={product} loading="eager" />
               )}
@@ -187,7 +200,7 @@ export default function ProductDetail() {
                     onClick={() => setActiveImage(index)}
                     aria-label={`Show image ${index + 1}`}
                   >
-                    <img src={mediaUrl(image)} alt="" loading="lazy" />
+                    <img src={sizedMedia(image, 160)} alt="" loading="lazy" width={160} height={160} />
                   </button>
                 ))}
               </div>
@@ -214,18 +227,36 @@ export default function ProductDetail() {
             <div className="product-info__top">
               <span className="eyebrow">{product.category}</span>
               <span className={outOfStock ? "stock-pill stock-pill--out" : "stock-pill"}>
-                {outOfStock ? "Out of stock" : lowStock ? `Only ${product.stock} left` : "In stock"}
+                {onRequest
+                  ? "Quoted at fitting"
+                  : outOfStock
+                    ? "Out of stock"
+                    : lowStock
+                      ? `Only ${product.stock} left`
+                      : "In stock"}
               </span>
             </div>
 
             <h1>{product.name}</h1>
 
-            <div className="product-info__price">
-              <strong>{formatPrice(price)}</strong>
-              {mrp > price && <s>{formatPrice(mrp)}</s>}
-              {off > 0 && <span className="product-info__off">{off}% off</span>}
-            </div>
-            <p className="product-info__tax">Inclusive of all taxes. Fitting included.</p>
+            {onRequest ? (
+              <div className="product-info__price">
+                <strong>{indicativePriceLabel(product)}</strong>
+              </div>
+            ) : (
+              <div className="product-info__price">
+                <strong>{formatPrice(price)}</strong>
+                {mrp > price && <s>{formatPrice(mrp)}</s>}
+                {off > 0 && <span className="product-info__off">{off}% off</span>}
+              </div>
+            )}
+            <p className="product-info__tax">
+              {onRequest
+                ? "Billed in Indian Rupees (INR), inclusive of applicable taxes. Exact technology tier & final quote confirmed in writing at fitting."
+                : product.category === "Hearing Aids"
+                  ? "Starting MRP in INR per unit, inclusive of taxes. Exact technology level is matched to your audiogram."
+                  : "MRP in INR per unit, inclusive of all taxes."}
+            </p>
 
             {paragraphs.length > 0 && (
               <div className="product-info__body">
@@ -236,6 +267,7 @@ export default function ProductDetail() {
             )}
 
             <div className="buy-box">
+              {!onRequest && (
               <div className="buy-box__qty">
                 <span>Quantity</span>
                 <div className="qty-stepper" aria-label="Quantity">
@@ -258,15 +290,33 @@ export default function ProductDetail() {
                   </button>
                 </div>
               </div>
+              )}
 
               <div className="buy-box__actions">
-                <button className="button button--block" type="button" disabled={outOfStock} onClick={addAndOpen}>
-                  <ShoppingBag size={17} aria-hidden="true" />
-                  {outOfStock ? "Out of stock" : added ? "Added to cart" : "Add to cart"}
-                </button>
-                <button className="button button--ghost button--block" type="button" disabled={outOfStock} onClick={buyNow}>
-                  Buy now
-                </button>
+                {onRequest ? (
+                  <button
+                    className="button button--block"
+                    type="button"
+                    onClick={() =>
+                      openConsultation({
+                        service: "Hearing aid fitting & repair",
+                        note: `Interested in a fitting for ${product.name}.`,
+                      })
+                    }
+                  >
+                    Book a fitting <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <>
+                    <button className="button button--block" type="button" disabled={outOfStock} onClick={addAndOpen}>
+                      <ShoppingBag size={17} aria-hidden="true" />
+                      {outOfStock ? "Out of stock" : added ? "Added to cart" : "Add to cart"}
+                    </button>
+                    <button className="button button--ghost button--block" type="button" disabled={outOfStock} onClick={buyNow}>
+                      Buy now
+                    </button>
+                  </>
+                )}
               </div>
 
               {settings.phone && (
@@ -275,6 +325,10 @@ export default function ProductDetail() {
                 </a>
               )}
             </div>
+
+            <p className="product-info__tax">
+              Fitted and programmed at our Greater Noida West clinic.
+            </p>
 
             {added && (
               <p className="notice notice--success">
@@ -297,14 +351,14 @@ export default function ProductDetail() {
                 <ShieldCheck size={17} aria-hidden="true" />
                 <span>
                   <strong>Manufacturer warranty</strong>
-                  Plus free in-clinic servicing
+                  Plus in-clinic servicing
                 </span>
               </li>
               <li>
                 <Check size={17} aria-hidden="true" />
                 <span>
-                  <strong>30-day hearing aid trial</strong>
-                  Test the device in your daily life
+                  <strong>Flex:trial on selected models</strong>
+                  Wear it in your own life for 7 to 14 days first
                 </span>
               </li>
             </ul>
@@ -325,28 +379,35 @@ export default function ProductDetail() {
                   Fitting &amp; specifications <ChevronDown size={16} aria-hidden="true" />
                 </summary>
                 <dl>
+                  {SPEC_ROWS.filter((row) => product[row.key]).map((row) => (
+                    <div key={row.key}>
+                      <dt>{row.label}</dt>
+                      <dd>{product[row.key]}</dd>
+                    </div>
+                  ))}
                   <div>
                     <dt>Fitting</dt>
                     <dd>Programmed in clinic after your hearing assessment</dd>
                   </div>
                   <div>
                     <dt>Warranty</dt>
-                    <dd>Manufacturer warranty plus free in-clinic servicing</dd>
+                    <dd>Manufacturer warranty plus in-clinic servicing</dd>
                   </div>
                   <div>
                     <dt>Collection</dt>
-                    <dd>Clinic pickup or local delivery in Ahmedabad</dd>
+                    <dd>Collect from the clinic, or ask us about local delivery</dd>
                   </div>
                 </dl>
+                {product.features && <p className="product-info__features">{product.features}</p>}
               </details>
               <details>
                 <summary>
                   Warranty &amp; returns <ChevronDown size={16} aria-hidden="true" />
                 </summary>
                 <p>
-                  Every hearing aid includes a 30-day trial and manufacturer warranty. Accessories can
-                  be returned unused within 7 days. Call the clinic before sending anything back so we
-                  can help you quickly.
+                  Selected models carry a 7 to 14 day Flex:trial, and every hearing aid has
+                  its manufacturer warranty. Ask us to explain the trial, warranty and return terms
+                  for the exact model before you buy.
                 </p>
                 <Link className="text-link" to="/shipping-returns">
                   Read the full policy <ArrowRight size={14} aria-hidden="true" />
@@ -357,18 +418,20 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      <div className="sticky-buy" aria-label="Quick purchase">
-        <div>
-          <strong>{formatPrice(price)}</strong>
-          <span>{product.name}</span>
+      {!onRequest && (
+        <div className="sticky-buy" aria-label="Quick purchase">
+          <div>
+            <strong>{formatPrice(price)}</strong>
+            <span>{product.name}</span>
+          </div>
+          <button className="button button--sm" type="button" disabled={outOfStock} onClick={addAndOpen}>
+            {outOfStock ? "Out of stock" : "Add to cart"}
+          </button>
         </div>
-        <button className="button button--sm" type="button" disabled={outOfStock} onClick={addAndOpen}>
-          {outOfStock ? "Out of stock" : "Add to cart"}
-        </button>
-      </div>
+      )}
 
       {related.length > 0 && (
-        <section className="section section--paper">
+        <section className="section section--ink">
           <div className="wrap">
             <div className="section-head">
               <div>

@@ -17,7 +17,7 @@ const FILTERS = [
   { key: "all", label: "All orders" },
   { key: "unread", label: "New" },
   { key: "pending", label: "Pending payment" },
-  { key: "paid", label: "Confirmed" },
+  { key: "paid", label: "Paid" },
   { key: "rejected", label: "Rejected" },
 ];
 
@@ -97,6 +97,30 @@ export default function AdminOrders() {
     setPage(1);
   }
 
+  async function handleExport() {
+    setError("");
+    setNotice("");
+    const params = new URLSearchParams();
+    if (filter === "unread") params.set("unread", "1");
+    else if (filter !== "all") params.set("payment_status", filter);
+    if (query.trim()) params.set("q", query.trim());
+
+    try {
+      const blob = await api.getBlob(`/admin/orders/export?${params.toString()}`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setNotice("Orders exported as a CSV file.");
+    } catch (requestError) {
+      setError(apiError(requestError, "Could not export orders."));
+    }
+  }
+
   return (
     <div className="admin-page">
       <header className="admin-page__header">
@@ -143,17 +167,22 @@ export default function AdminOrders() {
           ))}
         </div>
 
-        <input
-          className="admin-orders-search"
-          type="search"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setPage(1);
-          }}
-          placeholder="Search order #, name or phone"
-          aria-label="Search orders"
-        />
+        <div className="admin-row-actions">
+          <input
+            className="admin-orders-search"
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Search order #, name or phone"
+            aria-label="Search orders"
+          />
+          <button className="admin-button" type="button" onClick={handleExport}>
+            Export CSV
+          </button>
+        </div>
       </div>
 
       {loading ? (

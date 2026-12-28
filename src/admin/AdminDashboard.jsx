@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, PackageCheck, ReceiptIndianRupee, ShoppingBag, Wallet } from "lucide-react";
+import { ArrowRight, Inbox, PackageCheck, ReceiptIndianRupee, ShoppingBag, Wallet } from "lucide-react";
 import api, { apiError } from "../api";
 import { formatPrice } from "../format.js";
 import { ORDER_LABELS, PAYMENT_LABELS } from "./orderStatus.js";
@@ -40,7 +40,10 @@ function TrendChart({ data, valueKey, title, format, summary }) {
     pad.top + innerH
   ).toFixed(1)} Z`;
 
-  const ticks = [1, 0.5, 0];
+  // Drop ticks that would print the same label (a lone order rounds ₹0.5 to ₹1).
+  const ticks = [max, max / 2, 0].filter(
+    (value, index, all) => all.findIndex((other) => format(other) === format(value)) === index
+  );
   const labelIndexes = data.length > 2 ? [0, Math.floor((data.length - 1) / 2), data.length - 1] : [0, data.length - 1];
 
   return (
@@ -56,11 +59,10 @@ function TrendChart({ data, valueKey, title, format, summary }) {
         aria-label={`${title}. ${summary}. A table of the same values follows.`}
         className="admin-chart__svg"
       >
-        {ticks.map((tick) => {
-          const value = max * tick;
+        {ticks.map((value) => {
           const yy = y(value);
           return (
-            <g key={tick}>
+            <g key={value}>
               <line
                 x1={pad.left}
                 x2={width - pad.right}
@@ -232,6 +234,17 @@ export default function AdminDashboard() {
               <small>
                 <Link className="text-link" to="/admin/orders">
                   Verify screenshots <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </small>
+            </div>
+            <div className="admin-stat">
+              <span>
+                <Inbox size={15} aria-hidden="true" /> New enquiries
+              </span>
+              <strong>{count(kpis?.new_enquiries || 0)}</strong>
+              <small>
+                <Link className="text-link" to="/admin/enquiries">
+                  Open inbox <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </small>
             </div>

@@ -1,73 +1,109 @@
 # Hear Connect Speech & Hearing Clinic
 
-A full-stack clinic site: public marketing pages, a small shop with guest checkout, manual UPI
-payment verified by the clinic, and an admin panel. No payment gateway and no customer accounts.
+Full-stack clinic site: marketing pages, a small shop with guest checkout, manual UPI payment
+verified by the clinic, and an admin panel. No payment gateway and no customer accounts.
 
 - **Frontend:** React 18 + Vite 6 + React Router 6 + `lucide-react`, plain CSS.
 - **Backend:** Node (ESM) + Express 4, `mysql2`, `jsonwebtoken`, `bcrypt`, `multer`, `nodemailer`.
 - **Database:** MySQL / MariaDB. Schema and seed: `server/schema.sql`.
+- **Product images:** committed under `public/media/`. Regenerate them from the client pack with
+  `npm run media:import` (needs `sharp`, a devDependency); the raw pack itself is untracked.
+- **Logo:** the client's supplied artwork (`public/media/brand/hear-connect-logo.webp`).
+
+There is no demo/fallback catalogue in the frontend. Every product, service, article, clinic
+setting and order comes from the API and the database.
+
+## Configuration: `.env` files only
+
+No ports, hosts, database credentials, secrets, URLs or clinic contact details are hardcoded in
+the code. Two gitignored `.env` files hold all values; templates are committed.
+
+| File | Used by | Template |
+| --- | --- | --- |
+| `.env` (project root) | Vite build and dev server | `.env.example` |
+| `server/.env` | Node API | `server/.env.example` |
+
+The Vite build fails with a clear message if `VITE_API_URL` or `VITE_SITE_URL` is missing, and
+the API refuses to start if a required `server/.env` value is missing.
+
+### Project `.env` (Vite, read at build time — rebuild after edits)
 
 ```
-index.html, vite.config.js, package.json      storefront (builds to ./dist)
-public/                                       favicon, logo, OG image
-src/
-  pages/            storefront routes (home, shop, product, cart, checkout, order, clinic, legal)
-  components/       shell: navbar, footer, cart drawer, product card, product art
-  admin/            admin panel (lazy loaded) + admin.css
-  context/          site settings, cart, admin auth
-  styles/           theme tokens + storefront CSS partials (imported by src/site.css)
-server/
-  routes/ controllers/ middleware/            API
-  seo.js                                      robots.txt + sitemap.xml
-  scripts/cleanupUploads.js                   orphaned-upload cleanup
-  uploads/                                    product/service/QR/proof images (disk)
+# Option A — single origin (Express serves dist/, or the PHP site proxies /api to Node)
+VITE_API_URL=/api
+VITE_MEDIA_URL=
+VITE_SITE_URL=https://your-domain.example
+
+# Option B — split origin (static site on main domain, Node API on a subdomain)
+# VITE_API_URL=https://api.your-domain.example/api
+# VITE_MEDIA_URL=https://api.your-domain.example
+# VITE_SITE_URL=https://your-domain.example
+
+# Development proxy target for `npm run dev`
+VITE_DEV_API=http://127.0.0.1:5081
 ```
 
-`npm run build` emits `dist/` at the project root. Express serves that folder when it exists, so
-one Node process can host the whole site.
+`VITE_SITE_URL` is baked into `index.html` (canonical/Open Graph) and into the generated
+`robots.txt`, so the static `dist/` works when nginx/Apache serves it without Express.
+
+### `server/.env` (Node API, read at startup)
+
+All keys are listed in `server/.env.example`. Required: `API_PORT`, `HOST`, `CLIENT_URL`,
+`SITE_URL`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (may be blank), `DB_NAME`,
+`JWT_SECRET`, `JWT_EXPIRES_IN`, `UPLOAD_MAX_AGE_HOURS`. Optional: `TRUST_PROXY`, `SMTP_HOST`,
+`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_EMAIL`, `MAIL_FROM`, `ADMIN_LOGIN_EMAIL`,
+`ADMIN_PASSWORD` (last two are only read by `npm run create-admin`).
+
+Clinic contact details and registration numbers (phone, email, address, GSTIN, LLPIN, Udyam,
+RCI/UPISHA, etc.) are **not** environment variables: they are stored in the `site_settings` table
+and edited on the admin Settings page.
 
 ## 1. Database
 
 ```bash
-mysql -u root -p < server/schema.sql     # creates hear_connect and seeds demo data
+mysql -u root -p < server/schema.sql     # creates hear_connect, seeds catalogue, services, posts, settings
 ```
 
-The seed creates one admin (`admin@hearconnect.in` / `admin123`), 5 demo products, 4 services and
-placeholder clinic settings. **Change the password and every placeholder value before going live**
-(see *Before launch*).
+Updating an existing database: the schema now includes an `enquiries` table for website messages.
+If your database was imported before that table existed, run the `CREATE TABLE enquiries` block
+from `server/schema.sql` once (do not re-import the whole file, it drops tables).
 
-## 2. Server
+The schema does not seed an admin login. Create it from `server/.env`:
 
 ```bash
 cd server
-cp .env.example .env      # set DB_PASSWORD, JWT_SECRET, SMTP_*, ADMIN_EMAIL, MAIL_FROM
-npm ci                    # or npm install when adding a dependency
-npm run dev               # http://127.0.0.1:5050  (API_PORT, not PORT)
+npm run create-admin      # reads ADMIN_LOGIN_EMAIL and ADMIN_PASSWORD from server/.env
 ```
 
-- `GET /api/health` returns database status.
-- Uploaded images are stored in `server/uploads` and served from `/uploads/...`.
-- Without SMTP credentials, order emails are skipped and the contact form returns 503 — the UI
-  shows a call/WhatsApp fallback. Everything else works.
+Running `create-admin` again for the same email resets that admin's password.
 
-## 3. Storefront
+## 2. Server (local)
 
 ```bash
-# from the project root
-npm ci                    # or npm install when adding a dependency
-npm run dev               # http://127.0.0.1:5173
-npm run build             # production build -> ./dist
-node server/index.js      # serves dist + /api on http://127.0.0.1:5050; reads server/.env
+cd server
+cp .env.example .env      # fill in DB_*, JWT_SECRET, SITE_URL, CLIENT_URL, API_PORT, HOST
+npm ci
+npm run dev               # node --watch index.js; binds HOST:API_PORT from server/.env
 ```
 
-The Express process reads `dist/index.html` once at startup, so restart it after every
-`npm run build`; otherwise it keeps serving the previous asset hashes.
+- The API listens on `API_PORT`, never `PORT`.
+- `GET /api/health` returns database status.
+- Uploaded images are stored in `server/uploads`, payment proofs in `server/proofs`, and served
+  from `/uploads/...`.
+- Without SMTP configured, order emails are skipped. Website enquiries (contact form and
+  consultation bookings) are still saved and shown in Admin → Enquiries, so nothing is lost.
 
-In development Vite proxies `/api` and `/uploads` to `127.0.0.1:5050` (`vite.config.js`), so the
-client never needs a hard-coded API host. In production the same relative URLs are served by
-Express. `VITE_API_URL` / `VITE_MEDIA_URL` exist only for a split-host setup.
+## 3. Storefront (local)
 
-Vite is bound to `127.0.0.1`; use `--host 0.0.0.0` locally only if you need a device on the LAN.
+```bash
+# from the project root, with root .env filled in
+npm ci
+npm run dev               # http://127.0.0.1:5173 (proxies /api to VITE_DEV_API)
+npm run build             # production build -> ./dist
+node server/index.js      # optional: Express serves dist + /api from one process
+```
+
+Express reads `dist/index.html` once at startup, so restart it after every `npm run build`.
 
 ## 4. Tests
 
@@ -76,85 +112,93 @@ cd server && npm test     # API tests with an in-memory database mock — no MyS
 ```
 
 They cover admin auth, product/service/settings routes, order creation and stock, the
-confirm → shipped → delivered flow with a single stock restore, the public order lookup,
-the admin dashboard aggregates, upload cleanup on validation failure and error statuses.
-
-`npm test` writes temporary files into `server/uploads` and removes them afterwards.
+confirm → shipped → delivered flow with a single stock restore, the public order lookup, the
+admin dashboard aggregates, upload cleanup on validation failure and error statuses.
 
 ## 5. Admin panel
 
-`/admin` → dashboard. Orders, products, services, settings and account (password) live under the
+`/admin` → dashboard. Orders, products, services, blog/pages, settings and account live under the
 same shell. Sign in at `/admin/login`.
 
 - Order detail: confirm or reject a UPI payment (the customer is emailed), then mark shipped and
   delivered; cancelling returns the items to stock.
-- Settings: clinic contact details, social links and the UPI QR image used at checkout.
-- Account: change the admin password. There is a single admin account; create another row in
-  `admins` with a bcrypt hash if you need a second person.
+- Enquiries: every message from the contact form and consultation bookings, kept even when
+  email fails. Filter by New / Contacted / Closed and source, search, open a message, call or
+  email the patient, change its status or delete it. New enquiries show a badge in the sidebar.
+- Orders: use Export CSV to download the current filtered list (opens in Excel / Google Sheets).
+- Products: search and filter by Shown / Hidden / Out of stock, and use Hide or Show to take a
+  product off the website (or put it back) without opening the full edit form.
+- Settings: clinic contact details, registration numbers, social links and the UPI QR image.
+  Use Send test email to check that SMTP works; it reports a clear error if SMTP is not set.
+- Account: change the admin password. Add another admin by inserting into `admins` with a bcrypt
+  hash, or by running `create-admin` with a different `ADMIN_LOGIN_EMAIL`.
+- The admin session is an httpOnly, SameSite=Strict cookie scoped to `/api/admin`.
 
-## 6. Deploying
+## 6. Deploying on aaPanel (PHP website + Node project)
 
-Any host that can run Node and MySQL works (VPS, cPanel Node app). Serverless platforms that
-cannot keep a disk are a poor fit because uploads live in `server/uploads`.
+Target setup: the built `dist/` is served as an aaPanel **PHP website**, and the API runs as an
+aaPanel **Node project**.
 
-1. Create the database, import `server/schema.sql`, then change the seeded admin password.
-2. Copy the project, run `npm ci` in the root and `npm ci` in `server/`.
-3. Build the storefront: `npm run build`.
-4. Set `server/.env`:
+1. **Database:** create `hear_connect`, import `server/schema.sql`.
+2. **API folder:** upload the `server/` folder (for example to
+   `/www/wwwroot/hear-connect-api`), run `npm ci`, copy `.env.example` to `.env` and fill it in:
    ```
    API_PORT=5050
    HOST=127.0.0.1
    TRUST_PROXY=1
-   CLIENT_URL=https://your-domain.example
    SITE_URL=https://your-domain.example
-   DB_HOST=... DB_USER=... DB_PASSWORD=... DB_NAME=hear_connect
-   JWT_SECRET=<long random string>
-   SMTP_HOST=... SMTP_PORT=587 SMTP_USER=... SMTP_PASS=...
+   CLIENT_URL=https://your-domain.example
+   DB_HOST=... DB_PORT=3306 DB_USER=... DB_PASSWORD=... DB_NAME=hear_connect
+   JWT_SECRET=<long random string, 32+ characters>
+   JWT_EXPIRES_IN=7d
+   ADMIN_LOGIN_EMAIL=... ADMIN_PASSWORD=<strong password>
    ADMIN_EMAIL=... MAIL_FROM="Hear Connect <...>"
+   SMTP_HOST=... SMTP_PORT=587 SMTP_USER=... SMTP_PASS=...
+   UPLOAD_MAX_AGE_HOURS=24
    ```
-5. Run `node server/index.js` under a process manager (systemd, pm2).
-6. Put nginx in front with TLS:
+   Then run `npm run create-admin` and `npm start` once to confirm the log shows
+   `Hear Connect API listening on http://127.0.0.1:5050`.
+3. **Node project in aaPanel:** add a Node project for the API folder. Use the same port as
+   `API_PORT` (5050), start command `npm start` (or `node index.js`), Node 18+. Confirm
+   `https://your-domain.example/api/health` (through the proxy) returns `{"ok":true}`.
+   Write permission is needed on `server/uploads` and `server/proofs`.
+4. **Build the storefront:** on your machine (or on the server) set the root `.env`
+   (`VITE_API_URL`, `VITE_MEDIA_URL`, `VITE_SITE_URL`, `VITE_DEV_API`), run `npm run build`, and
+   upload the **contents of `dist/`** to the aaPanel PHP website root
+   (for example `/www/wwwroot/your-domain.example`). Ensure `dist/.htaccess` is uploaded too.
+5. **Proxy API paths from the PHP website to Node** (single-origin option): in the PHP website
+   config, proxy `/api/`, `/uploads/`, `/sitemap.xml` and `/llms.txt` to
+   `http://127.0.0.1:5050` and add the SPA fallback `try_files $uri $uri/ /index.html;`.
+   A ready template is in `deploy/nginx.conf.example`; `public/.htaccess` handles the SPA
+   fallback for Apache. If you prefer a separate API subdomain instead, set the root `.env` to
+   `VITE_API_URL=https://api.your-domain.example/api`, `VITE_MEDIA_URL=https://api.your-domain.example`
+   and rebuild; set `CLIENT_URL=https://your-domain.example` in `server/.env`.
+6. **TLS:** enable SSL on the website and make sure the proxy sends `X-Forwarded-Proto`.
+   Keep `TRUST_PROXY=1` in `server/.env` so rate limits use the real client IP.
+7. **Backups:** back up the database and `server/uploads` (order proofs, product images,
+   article images).
+8. **Housekeeping:** add a weekly cron for `cd /www/wwwroot/hear-connect-api && npm run cleanup:uploads`.
 
-   ```nginx
-   server {
-     listen 443 ssl;
-     server_name your-domain.example;
-     client_max_body_size 8m;
-     gzip on;
-     gzip_min_length 1024;
-     gzip_types text/css application/javascript application/json image/svg+xml application/xml text/plain;
-     location / {
-       proxy_pass http://127.0.0.1:5050;
-       proxy_set_header Host $host;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header X-Forwarded-Proto $scheme;
-     }
-   }
-   ```
-
-7. Back up the database **and** `server/uploads` (proof screenshots and product images).
-8. `GET /robots.txt` and `GET /sitemap.xml` are generated from `SITE_URL` and the live catalogue.
-9. Express sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and
-   `Permissions-Policy` on every response, plus HSTS when the request arrives over HTTPS.
-   Compression is done by the nginx `gzip` block above.
+Routing summary: static assets, product media and `robots.txt` come from the PHP website;
+`/api/...`, `/uploads/...`, `/sitemap.xml` and `/llms.txt` come from the Node project.
 
 ## 7. Before launch (client-supplied)
 
 - Real clinic phone, address, hours, map link, socials and UPI ID; upload the payment QR.
 - SMTP credentials so order and contact emails send.
-- 12–20 products with 3–5 real photos each; replace the demo catalogue.
-- Real patient quotes and team portraits if those sections are wanted back. The invented demo
-  testimonials and team members were removed so nothing fabricated ships.
-- Approved privacy, terms, shipping/returns copy and the final delivery/returns policy.
-- A domain, then set `SITE_URL` and redeploy.
+- Confirmed retail price and stock per model, and which models are actually stocked. Everything
+  stays price-on-request until then.
+- Written trial and returns policy.
+- Delivery radius, and whether the registered office is also the clinic address.
+- Official Phonak and Unitron logos plus dealer authorisation in writing.
+- Clinic/interior photos, plus names, roles and consent for the staff photo and intro video.
 
 ## 8. Notes and limits
 
 - Payments are UPI-only. Nothing is auto-dispatched until the clinic confirms the payment.
-- Admin JWT is stored in `localStorage`; there is no CSP yet, so treat admin access as
-  single-operator and keep the password strong.
-- `npm run cleanup:uploads` (in `server/`) deletes files in `uploads/` that no database row
-  references and that are older than `UPLOAD_MAX_AGE_HOURS` (default 24). Add `--dry-run` to
-  preview. Run it from cron weekly.
+- Admin access is a single account with an httpOnly cookie; keep `JWT_SECRET` and the admin
+  password strong.
+- `npm run cleanup:uploads` (in `server/`) deletes files in `uploads/` and `proofs/` that no
+  database row references and that are older than `UPLOAD_MAX_AGE_HOURS`.
 - The repository starts with one initial commit. `dist/`, `.env` files and uploaded images are
   git-ignored; keep them that way and branch per change.

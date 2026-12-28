@@ -1,7 +1,8 @@
 import pool from "../db.js";
 
 const PRODUCT_COLUMNS =
-  "id, name, slug, description, price, mrp, stock, category, is_active, created_at";
+  "id, name, slug, description, price, mrp, stock, category, brand, style, battery, tech_levels, " +
+  "hearing_loss, features, is_active, created_at";
 
 function withImages(products, imageRows) {
   const images = new Map();

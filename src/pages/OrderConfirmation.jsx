@@ -63,7 +63,9 @@ export default function OrderConfirmation() {
 
   usePageMeta(
     `Order ${orderNo}`,
-    `Check the status of Hear Connect order ${orderNo}. Enter the phone number used at checkout to see payment and delivery status.`
+    `Check the status of Hear Connect order ${orderNo}. Enter the phone number used at checkout to see payment and delivery status.`,
+    null,
+    { noindex: true }
   );
 
   useEffect(() => {

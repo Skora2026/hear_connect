@@ -12,13 +12,17 @@ function dateKey(value) {
 }
 
 /** Fill the days with no orders so the chart always has one point per day in the range. */
-function buildSeries(range, rows) {
+function buildSeries(range, rows, anchorDate) {
   const byDay = new Map(rows.map((row) => [dateKey(row.day), row]));
-  const today = new Date();
+  const match = String(anchorDate || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const now = new Date();
+  const baseUtc = match
+    ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const series = [];
 
   for (let offset = range - 1; offset >= 0; offset -= 1) {
-    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    const date = new Date(baseUtc);
     date.setUTCDate(date.getUTCDate() - offset);
     const key = date.toISOString().slice(0, 10);
     const row = byDay.get(key);
@@ -41,6 +45,7 @@ export async function getDashboard(req, res) {
 
   const [[totals]] = await pool.query(
     `SELECT
+       DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today,
        COUNT(*) AS orders,
        COALESCE(SUM(CASE WHEN payment_status = 'paid' AND order_status <> 'cancelled'
                          THEN total ELSE 0 END), 0) AS revenue,
@@ -58,6 +63,10 @@ export async function getDashboard(req, res) {
       WHERE o.payment_status = 'paid' AND o.order_status <> 'cancelled'
         AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)`,
     [days]
+  );
+
+  const [[enquiryRow]] = await pool.query(
+    "SELECT COALESCE(SUM(status = 'new'), 0) AS new_enquiries FROM enquiries"
   );
 
   const [dailyRows] = await pool.query(
@@ -104,7 +113,7 @@ export async function getDashboard(req, res) {
 
   const revenue = number(totals?.revenue);
   const paidOrders = number(totals?.paid_orders);
-  const series = buildSeries(range, dailyRows || []);
+  const series = buildSeries(range, dailyRows || [], totals?.today);
 
   res.json({
     range,
@@ -117,6 +126,7 @@ export async function getDashboard(req, res) {
       pending_payments: number(totals?.pending_payments),
       units_sold: number(unitsRow?.units),
       average_order_value: paidOrders > 0 ? Math.round((revenue / paidOrders) * 100) / 100 : 0,
+      new_enquiries: number(enquiryRow?.new_enquiries),
     },
     daily: series,
     statuses: (statusRows || []).map((row) => ({

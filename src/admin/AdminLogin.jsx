@@ -4,9 +4,11 @@ import { apiError } from "../api";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import "./admin.css";
 import BrandMark from "../components/BrandMark.jsx";
+import usePageMeta from "../usePageMeta.js";
 
 export default function AdminLogin() {
-  const { login, token } = useAdminAuth();
+  usePageMeta("Clinic admin sign in", "Hear Connect clinic administration.", null, { noindex: true });
+  const { login, admin } = useAdminAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -15,8 +17,8 @@ export default function AdminLogin() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (token) navigate("/admin", { replace: true });
-  }, [token, navigate]);
+    if (admin) navigate("/admin", { replace: true });
+  }, [admin, navigate]);
 
   async function handleSubmit(event) {
     event.preventDefault();

@@ -1,0 +1,11 @@
+# Apache fallback for the single-page app (aaPanel PHP website with Apache).
+# Existing files (assets, media, robots.txt) are served directly; every other path loads index.html.
+Options -MultiViews
+RewriteEngine On
+RewriteBase /
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.html [L]

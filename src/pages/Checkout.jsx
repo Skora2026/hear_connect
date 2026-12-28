@@ -29,12 +29,15 @@ export default function Checkout() {
 
   usePageMeta(
     "Checkout",
-    "Guest checkout at Hear Connect: pay by UPI QR code and upload your payment screenshot. The clinic confirms every order after verifying the payment."
+    "Guest checkout at Hear Connect: pay by UPI QR code and upload your payment screenshot. The clinic confirms every order after verifying the payment.",
+    null,
+    { noindex: true }
   );
 
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY_FORM);
   const [proof, setProof] = useState(null);
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -91,10 +94,16 @@ export default function Checkout() {
   function validate() {
     const next = {};
     if (form.name.trim().length < 2) next.name = "Please enter your full name.";
-    if (!PHONE_PATTERN.test(form.phone.trim())) next.phone = "Enter a phone number we can call you on.";
+    const trimmedPhone = form.phone.trim();
+    if (!PHONE_PATTERN.test(trimmedPhone) || trimmedPhone.replace(/\D/g, "").length < 6) {
+      next.phone = "Enter a phone number we can call you on.";
+    }
     if (!EMAIL_PATTERN.test(form.email.trim())) next.email = "Enter a valid email address for your receipt.";
     if (form.address.trim().length < 10) next.address = "Please enter your full delivery address.";
     if (!proof) next.proof = "Please upload a screenshot of your UPI payment.";
+    if (!acceptedPolicies) {
+      next.acceptedPolicies = "Please accept the Terms, Privacy Policy and Cancellation & Refund Policy.";
+    }
     return next;
   }
 
@@ -125,6 +134,8 @@ export default function Checkout() {
     if (form.txn.trim()) payload.append("txn_id", form.txn.trim());
     payload.append("items", JSON.stringify(lines.map((line) => ({ id: line.id, qty: line.qty }))));
     payload.append("payment_proof", proof);
+    payload.append("consent", String(acceptedPolicies));
+    payload.append("consent_version", "2026-12");
 
     try {
       const { data } = await api.post("/orders", payload);
@@ -280,8 +291,8 @@ export default function Checkout() {
                     />
                   ) : (
                     <span className="pay-box__qr-empty">
-                      The clinic QR is not uploaded yet. Call or WhatsApp us and we will send it right
-                      away.
+                      Pay in INR via clinic-confirmed UPI transfer
+                      {settings.phone ? ` (call ${settings.phone})` : ""} and attach your receipt below.
                     </span>
                   )}
                   <span className="pay-box__secure">
@@ -350,12 +361,39 @@ export default function Checkout() {
 
             {error && <p className="notice notice--error">{error}</p>}
 
+            <label className={errors.acceptedPolicies ? "checkout-consent has-error" : "checkout-consent"}>
+              <input
+                type="checkbox"
+                checked={acceptedPolicies}
+                onChange={(event) => {
+                  setAcceptedPolicies(event.target.checked);
+                  setErrors((current) => ({ ...current, acceptedPolicies: "" }));
+                }}
+              />
+              <span>
+                I confirm I am 18+ (or an authorised guardian) and accept the{" "}
+                <Link to="/terms" target="_blank" rel="noreferrer">
+                  Terms of Service
+                </Link>
+                ,{" "}
+                <Link to="/privacy" target="_blank" rel="noreferrer">
+                  Privacy Policy (DPDP Notice)
+                </Link>{" "}
+                and{" "}
+                <Link to="/refund-policy" target="_blank" rel="noreferrer">
+                  Cancellation &amp; Refund Policy
+                </Link>
+                . *
+              </span>
+            </label>
+            {errors.acceptedPolicies && <em className="field__error">{errors.acceptedPolicies}</em>}
+
             <button className="button button--block" type="submit" disabled={submitting}>
               {submitting ? "Placing order…" : `Place order · ${formatPrice(subtotal)}`}
             </button>
             <p className="checkout-form__fineprint">
-              By placing the order you agree to be contacted on the phone number above about this
-              order. Nothing is dispatched until the clinic verifies your payment.
+              All amounts are in Indian Rupees (INR) inclusive of GST. Nothing is dispatched until
+              payment verification completes. Orders ship strictly within India.
             </p>
           </form>
 
@@ -387,8 +425,16 @@ export default function Checkout() {
               <span>Fitting &amp; programming</span>
               <span>Included</span>
             </div>
+            <div className="summary-row">
+              <span>Delivery (India only)</span>
+              <span>Free (₹0)</span>
+            </div>
+            <div className="summary-row">
+              <span>Taxes (GST)</span>
+              <span>Included</span>
+            </div>
             <div className="summary-row summary-row--total">
-              <span>Total</span>
+              <span>Total (INR)</span>
               <strong>{formatPrice(subtotal)}</strong>
             </div>
 

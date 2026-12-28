@@ -10,12 +10,12 @@ const {
   ADMIN_EMAIL,
 } = process.env;
 
-export const mailerConfigured = Boolean(SMTP_HOST && MAIL_FROM && ADMIN_EMAIL);
+export const mailerConfigured = Boolean(SMTP_HOST && SMTP_PORT && MAIL_FROM && ADMIN_EMAIL);
 
 export const transporter = mailerConfigured
   ? nodemailer.createTransport({
       host: SMTP_HOST,
-      port: Number(SMTP_PORT) || 587,
+      port: Number(SMTP_PORT),
       secure: Number(SMTP_PORT) === 465,
       auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
     })
@@ -262,6 +262,35 @@ export async function sendCustomerOrderRejected(order, reason) {
   });
 }
 
+export async function sendTestEmail() {
+  if (!mailerConfigured) {
+    return {
+      ok: false,
+      error:
+        "Email is not configured. Set SMTP_HOST, SMTP_PORT, MAIL_FROM and ADMIN_EMAIL in server/.env and restart the server.",
+    };
+  }
+
+  try {
+    await transporter.sendMail({
+      from: MAIL_FROM,
+      to: ADMIN_EMAIL,
+      subject: "Hear Connect test email",
+      html: layout(`
+        <h2 style="margin:0 0 6px;font-size:22px">Test email received</h2>
+        <p style="margin:0;color:#5A6B80;font-size:14px">
+          Order and enquiry notifications will be delivered to this address.
+        </p>
+      `),
+      text: "Test email received. Order and enquiry notifications will be delivered to this address.",
+    });
+    return { ok: true, to: ADMIN_EMAIL };
+  } catch (error) {
+    console.error("[mailer] Test email failed:", error.message);
+    return { ok: false, error: `Could not send the test email: ${error.message}` };
+  }
+}
+
 export async function sendContactMessage({ name, phone, email, message }) {
   const html = layout(`
     <h2 style="margin:0 0 6px;font-size:22px">New website enquiry</h2>
@@ -332,14 +361,14 @@ export async function sendCustomerOrderDelivered(order) {
       <p style="margin:0"><strong>Amount paid:</strong> ${formatINR(order.total)}</p>
     </div>
     <p style="margin:18px 0 0;font-size:13px;color:#5A6B80">
-      Hearing aids include a 30-day trial and free in-clinic servicing — book a review whenever you
-      need one.
+      Selected models carry a 7 to 14 day Flex:trial, and every hearing aid includes in-clinic
+      servicing — book a review whenever you need one.
     </p>
   `);
 
   const text = `Order ${order.order_no} is marked as delivered.\nAmount paid: ${formatINR(
     order.total
-  )}.\n\nHearing aids include a 30-day trial and free in-clinic servicing.\n`;
+  )}.\n\nSelected models carry a 7 to 14 day Flex:trial, and every hearing aid includes in-clinic servicing.\n`;
 
   return send({
     to: order.email,

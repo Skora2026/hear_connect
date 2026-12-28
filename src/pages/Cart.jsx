@@ -2,16 +2,28 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "../context/CartContext.jsx";
 import { formatPrice } from "../format.js";
+import { isOnRequest } from "../catalog.js";
 import ProductVisual from "../components/ProductVisual.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 export default function Cart() {
-  usePageMeta("Cart", "Review the items in your Hear Connect cart before paying by UPI QR code.");
+  usePageMeta(
+    "Cart",
+    "Review the items in your Hear Connect cart before paying by UPI QR code.",
+    null,
+    { noindex: true }
+  );
 
   const { lines, count, subtotal, setQty, removeItem, loading, error, products, addItem, openCart } = useCart();
 
   const suggestions = products
-    .filter((product) => product.category === "Accessories" && !lines.some((line) => line.id === product.id))
+    .filter(
+      (product) =>
+        product.category === "Accessories" &&
+        product.stock > 0 &&
+        !isOnRequest(product) &&
+        !lines.some((line) => line.id === product.id)
+    )
     .slice(0, 2);
 
   if (loading) {
@@ -34,7 +46,7 @@ export default function Cart() {
           <span className="eyebrow">Cart</span>
           <h1>Your cart is empty.</h1>
           <p>
-            Browse hearing aids, therapy kits and ear-care accessories — or call the clinic if you
+            Browse hearing aids and the accessories that go with them — or send us a message if you
             would like help choosing.
           </p>
           <div className="empty-state__actions">
@@ -165,16 +177,20 @@ export default function Cart() {
               <span>Included</span>
             </div>
             <div className="summary-row">
-              <span>Delivery</span>
-              <span>Clinic pickup or local delivery</span>
+              <span>Delivery (India only)</span>
+              <span>Free (₹0) · Clinic or courier</span>
+            </div>
+            <div className="summary-row">
+              <span>Taxes (GST)</span>
+              <span>Included</span>
             </div>
             <div className="summary-row summary-row--total">
-              <span>Total</span>
+              <span>Total (INR)</span>
               <strong>{formatPrice(subtotal)}</strong>
             </div>
             <p className="summary-note">
-              Payment is by UPI QR on the next step. Upload your payment screenshot and the clinic will
-              confirm the order — usually within one working day.
+              Prices are in Indian Rupees (INR) inclusive of GST. Covered by our{" "}
+              <Link to="/refund-policy">Cancellation &amp; Refund Policy</Link>.
             </p>
             <Link className="button button--block" to="/checkout">
               Proceed to checkout <ArrowRight size={16} aria-hidden="true" />

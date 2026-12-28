@@ -1,7 +1,7 @@
 import { Router } from "express";
 import asyncHandler from "../middleware/asyncHandler.js";
 import rateLimit from "../middleware/rateLimit.js";
-import upload from "../middleware/upload.js";
+import upload, { proofUpload, verifyUploadedImages } from "../middleware/upload.js";
 import { createOrder, lookupOrder } from "../controllers/orderController.js";
 
 const router = Router();
@@ -23,7 +23,8 @@ router.post("/lookup", lookupLimiter, asyncHandler(lookupOrder));
 router.post(
   "/",
   orderLimiter,
-  upload.single("payment_proof"),
+  proofUpload.single("payment_proof"),
+  verifyUploadedImages,
   asyncHandler(createOrder)
 );
 

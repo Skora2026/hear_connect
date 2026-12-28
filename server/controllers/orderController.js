@@ -1,8 +1,8 @@
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import pool from "../db.js";
-import { UPLOAD_DIR } from "../middleware/upload.js";
-import { EMAIL_PATTERN, PHONE_PATTERN, cleanupFiles, httpError } from "../utils.js";
+import { PROOF_DIR } from "../middleware/upload.js";
+import { EMAIL_PATTERN, cleanupFiles, httpError, isValidPhone } from "../utils.js";
 import {
   sendAdminNewOrderEmail,
   sendCustomerOrderReceived,
@@ -23,7 +23,7 @@ function readCustomer(body) {
   }
 
   const phone = String(body.phone || "").trim();
-  if (!PHONE_PATTERN.test(phone)) {
+  if (!isValidPhone(phone)) {
     throw httpError(400, "Please enter a phone number we can call you on");
   }
 
@@ -38,16 +38,19 @@ function readCustomer(body) {
   }
 
   const paymentMethod = String(body.payment_method || "qr").trim().toLowerCase();
-  if (paymentMethod === "online") {
-    throw httpError(400, "Online payment is not available yet. Please pay by UPI QR code.");
-  }
   if (paymentMethod !== "qr") {
-    throw httpError(400, "Choose a valid payment method");
+    throw httpError(400, "Only UPI QR payment is available right now");
   }
 
   const txnId = String(body.txn_id || "").trim().slice(0, 120) || null;
+  const consent = body.consent === true || body.consent === "true";
+  if (!consent) {
+    throw httpError(400, "Please accept the Terms, Privacy Notice and Cancellation & Refund Policy");
+  }
+  const consentVersion = String(body.consent_version || "2026-12").trim().slice(0, 32) || "2026-12";
+  const guardianConfirmed = body.guardian_consent === true || body.guardian_consent === "true" ? 1 : 0;
 
-  return { customerName, phone, email, address, paymentMethod, txnId };
+  return { customerName, phone, email, address, paymentMethod, txnId, consentVersion, guardianConfirmed };
 }
 
 function readItems(raw) {
@@ -137,8 +140,8 @@ export async function createOrder(req, res) {
     throw httpError(400, "Please upload a screenshot of your UPI payment");
   }
 
-  const proofPath = `/uploads/${req.file.filename}`;
-  const attachmentPath = path.join(UPLOAD_DIR, path.basename(req.file.filename));
+  const proofPath = `/proofs/${req.file.filename}`;
+  const attachmentPath = path.join(PROOF_DIR, path.basename(req.file.filename));
 
   try {
     const customer = readCustomer(req.body);
@@ -176,12 +179,16 @@ export async function createOrder(req, res) {
         }
 
         const price = Number(product.price);
+        if (!Number.isFinite(price) || price <= 0) {
+          throw httpError(400, `"${product.name}" is quoted at the clinic and cannot be ordered online`);
+        }
         total += price * qty;
         items.push({ product_id: product.id, name: product.name, price, qty });
       }
 
       total = Math.round(total * 100) / 100;
 
+      const consentAt = new Date();
       let orderNo;
       let orderId;
       for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -190,8 +197,9 @@ export async function createOrder(req, res) {
           const [result] = await connection.query(
             `INSERT INTO orders
                (order_no, customer_name, phone, email, address, total, payment_method,
-                payment_status, order_status, txn_id, payment_proof, email_status, is_seen)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'new', ?, ?, 'pending', 0)`,
+                payment_status, order_status, txn_id, payment_proof, email_status,
+                consent_at, consent_version, guardian_confirmed, is_seen)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'new', ?, ?, 'pending', ?, ?, ?, 0)`,
             [
               orderNo,
               customer.customerName,
@@ -202,6 +210,9 @@ export async function createOrder(req, res) {
               customer.paymentMethod,
               customer.txnId,
               proofPath,
+              consentAt,
+              customer.consentVersion,
+              customer.guardianConfirmed,
             ]
           );
           orderId = result.insertId;
@@ -238,6 +249,7 @@ export async function createOrder(req, res) {
         txn_id: customer.txnId,
         payment_proof: proofPath,
         email_status: "pending",
+        consent_at: consentAt.toISOString(),
         items,
       };
     } catch (error) {
@@ -276,6 +288,7 @@ export async function createOrder(req, res) {
       payment_status: created.payment_status,
       order_status: created.order_status,
       email_status: created.email_status,
+      consent_at: created.consent_at,
       created_at: new Date().toISOString(),
       items: created.items.map((item) => ({
         name: item.name,

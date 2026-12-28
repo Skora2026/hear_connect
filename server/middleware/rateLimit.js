@@ -14,12 +14,15 @@ function sweep(now) {
 export default function rateLimit({ windowMs = 15 * 60 * 1000, max = 10, message } = {}) {
   return (req, res, next) => {
     const now = Date.now();
-    if (buckets.size > MAX_BUCKETS) sweep(now);
-
     const key = `${req.ip}|${req.baseUrl}${req.path}`;
     let entry = buckets.get(key);
 
     if (!entry || entry.resetAt <= now) {
+      if (entry) buckets.delete(key);
+      if (buckets.size >= MAX_BUCKETS) sweep(now);
+      if (buckets.size >= MAX_BUCKETS) {
+        buckets.delete(buckets.keys().next().value);
+      }
       entry = { count: 0, resetAt: now + windowMs };
       buckets.set(key, entry);
     }

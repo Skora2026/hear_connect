@@ -1,8 +1,15 @@
 node_modules/
 dist/
+# Raw client pack (560 MB of print masters); only public/media output is committed.
+Hear Connect Client Files/
 .env
 .env.local
 server/uploads/*
 !server/uploads/.gitkeep
+server/proofs/*
+!server/proofs/.gitkeep
 npm-debug.log*
 .DS_Store
+
+# Release artifacts
+/release/

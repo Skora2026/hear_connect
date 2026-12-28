@@ -1,46 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  Ear,
-  HeartPulse,
-  MessageSquare,
-  Stethoscope,
-} from "lucide-react";
-import api, { apiError } from "../api";
+import { ArrowRight, Check, Phone } from "lucide-react";
+import api, { apiError, mediaUrl, toArray } from "../api";
+import { useSite } from "../context/SiteContext.jsx";
+import { resolveClinicContact } from "../format.js";
+import { resolveServiceVisual, VISIT_STEPS } from "../clinicContent.js";
 import usePageMeta from "../usePageMeta.js";
-
-const SERVICE_ICONS = [Ear, MessageSquare, Stethoscope, HeartPulse];
-
-const VISIT_STEPS = [
-  {
-    title: "Talk to us first",
-    text: "Tell us what you have noticed — missed words, ringing, a child not speaking yet. We book the right assessment, not the longest one.",
-  },
-  {
-    title: "The assessment",
-    text: "30 to 60 minutes in a sound-treated room, including otoscopy and pure-tone audiometry. Speech evaluations are play-based for children.",
-  },
-  {
-    title: "Results explained",
-    text: "You see the audiogram or report on the screen and leave with a printed copy and a plain-language summary.",
-  },
-  {
-    title: "A plan and a review",
-    text: "Therapy schedule, hearing aid trial or a simple watch-and-review date — plus a follow-up call from your specialist.",
-  },
-];
 
 export default function Services() {
   usePageMeta(
     "Services",
-    "Hearing assessment and audiometry, speech and language therapy, hearing aid fitting and repair, plus tinnitus and ear care at Hear Connect, Ahmedabad."
+    "Hearing assessment and audiometry, speech and language therapy, hearing aid fitting and repair, plus tinnitus and ear care at Hear Connect Speech & Hearing Clinic, Greater Noida West."
   );
 
+  const { settings, openConsultation } = useSite();
+  const contact = resolveClinicContact(settings);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [category, setCategory] = useState("All");
 
   useEffect(() => {
     let cancelled = false;
@@ -48,7 +26,7 @@ export default function Services() {
     api
       .get("/services")
       .then(({ data }) => {
-        if (!cancelled) setServices(data || []);
+        if (!cancelled) setServices(toArray(data));
       })
       .catch((requestError) => {
         if (!cancelled) setError(apiError(requestError, "Could not load our services."));
@@ -61,6 +39,22 @@ export default function Services() {
       cancelled = true;
     };
   }, []);
+
+  const categories = useMemo(() => {
+    const seen = new Set();
+    services.forEach((service) => {
+      if (service.category) seen.add(service.category);
+    });
+    return ["All", ...seen];
+  }, [services]);
+
+  const visible = useMemo(
+    () =>
+      category === "All"
+        ? services
+        : services.filter((service) => service.category === category),
+    [services, category]
+  );
 
   return (
     <>
@@ -75,60 +69,9 @@ export default function Services() {
           <h1>Hearing, speech and ear care — all under one plan.</h1>
           <p>
             Every service starts with an assessment and ends with a written plan you can share with
-            your family, school or doctor. No packages, no upselling.
+            your family, school or doctor. All consultation and therapy charges are billed in Indian
+            Rupees (INR) and confirmed transparently before scheduling — no hidden packages.
           </p>
-        </div>
-      </section>
-
-      <section className="section section--tight">
-        <div className="wrap">
-          {loading && <p className="notice">Loading services…</p>}
-          {error && <p className="notice notice--error">{error}</p>}
-
-          {!loading && !error && services.length === 0 && (
-            <p className="notice">Our service list is being updated. Please call the clinic in the meantime.</p>
-          )}
-
-          <div className="service-grid">
-            {services.map((service, index) => {
-              const Icon = SERVICE_ICONS[index % SERVICE_ICONS.length];
-              return (
-                <article className="service-card" key={service.id}>
-                  <div className="service-card__top">
-                    <span className="service-card__icon" aria-hidden="true">
-                      <Icon size={22} strokeWidth={1.6} />
-                    </span>
-                    <span className="service-card__index">{String(index + 1).padStart(2, "0")}</span>
-                  </div>
-                  <h2>{service.title}</h2>
-                  <p>{service.description}</p>
-                  <div className="service-card__meta">
-                    <span>Clinic visit</span>
-                    <span>Written plan included</span>
-                  </div>
-                  <Link className="service-card__link" to="/contact">
-                    Book this service <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="services-note">
-            <div>
-              <span className="eyebrow">Not sure what to book?</span>
-              <h2>Tell us the symptom. We will pick the appointment.</h2>
-              <p>Call the clinic and describe what you are noticing — our front desk will guide you.</p>
-            </div>
-            <div className="services-note__actions">
-              <Link className="button" to="/contact">
-                Contact the clinic
-              </Link>
-              <Link className="button button--ghost" to="/products">
-                Shop the range
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -136,12 +79,105 @@ export default function Services() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <span className="eyebrow">What to expect</span>
+              <span className="eyebrow">In-clinic care</span>
+              <h2>Diagnostic audiology, speech therapy &amp; fitting.</h2>
+            </div>
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
+              Book an assessment <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+
+          {loading && <p className="notice">Loading services…</p>}
+          {error && <p className="notice notice--error">{error}</p>}
+
+          {!loading && !error && services.length === 0 && (
+            <p className="notice">
+              Our service list is being updated. Please call us on {contact.phone} in the meantime.
+            </p>
+          )}
+
+          {!loading && !error && services.length > 0 && (
+            <>
+              {categories.length > 2 && (
+                <div className="content-filters" role="group" aria-label="Filter services">
+                  {categories.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={category === item ? "is-active" : ""}
+                      aria-pressed={category === item}
+                      onClick={() => setCategory(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="content-grid">
+                {visible.map((service, index) => {
+                  const visual = resolveServiceVisual(service, index);
+                  const image = service.image ? mediaUrl(service.image) : visual.image;
+
+                  return (
+                    <Link
+                      className="content-card content-card--service"
+                      key={service.id}
+                      to={`/services/${service.slug}`}
+                    >
+                      <div className="content-card__media">
+                        <img
+                          src={image}
+                          alt={service.image_alt || service.title}
+                          loading="lazy"
+                          width={1400}
+                          height={1050}
+                        />
+                        <span className="content-card__badge">
+                          {service.category || visual.kicker}
+                        </span>
+                      </div>
+                      <div className="content-card__body">
+                        <h3 className="content-card__title">{service.title}</h3>
+                        <p className="content-card__text">
+                          {service.summary || service.description}
+                        </p>
+                        <div className="content-card__foot">
+                          <span className="content-card__meta">
+                            {service.price_note || visual.metaLine}
+                          </span>
+                          <span className="content-card__more">
+                            View service <ArrowRight size={14} aria-hidden="true" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="section section--ink section--beam-glass">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow eyebrow--light">What to expect</span>
               <h2>How a visit at Hear Connect works.</h2>
             </div>
-            <Link className="text-link" to="/contact">
+            <button
+              className="text-link"
+              type="button"
+              onClick={() => openConsultation("Hearing assessment & audiometry")}
+            >
               Book a first visit <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </button>
           </div>
           <ol className="step-list step-list--wide">
             {VISIT_STEPS.map((step, index) => (
@@ -169,22 +205,54 @@ export default function Services() {
       </section>
 
       <section className="section section--tight">
-        <div className="wrap">
-          <div className="cta-band">
-            <div>
-              <span className="eyebrow eyebrow--light">Ready when you are</span>
-              <h2>Book the appointment that fits what you are noticing.</h2>
-              <p>Call, WhatsApp or send a message and we will guide you to the right specialist.</p>
-            </div>
-            <div className="cta-band__actions">
-              <Link className="button button--light" to="/contact">
-                Book an appointment
-              </Link>
-              <Link className="button button--outline-light" to="/faq">
-                Read common questions
-              </Link>
-            </div>
+        <div className="wrap services-split">
+          <div className="services-split__copy">
+            <span className="eyebrow">Care continuity</span>
+            <h2>Built around your audiogram — not a sales target.</h2>
+            <p>
+              Whether you come in for pure-tone audiometry, paediatric speech therapy, or a hearing
+              aid fitting, you leave with clear findings and one clinical team handling every review
+              and repair.
+            </p>
+            <ul className="check-list">
+              <li>
+                <Check size={15} aria-hidden="true" /> Audiologists and speech-language pathologists
+                under one roof
+              </li>
+              <li>
+                <Check size={15} aria-hidden="true" /> Printed audiogram and home plan after every
+                assessment
+              </li>
+              <li>
+                <Check size={15} aria-hidden="true" /> Hearing aids fitted and serviced in house
+              </li>
+            </ul>
+            <Link className="button button--ghost" to="/products">
+              Shop the range <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
+
+          <aside className="services-triage">
+            <span className="eyebrow eyebrow--light">Not sure what to book?</span>
+            <h3>Tell us the symptom. We will pick the appointment.</h3>
+            <p>
+              Call or message the clinic and describe what you are noticing — missed conversations,
+              ringing, or a child not speaking yet — and our team will schedule the right slot.
+            </p>
+            <div className="brand-band__tags">
+              <span>Audiometry</span>
+              <span>Speech Therapy</span>
+              <span>Flex:trial</span>
+            </div>
+            <div className="services-triage__actions">
+              <a className="button button--light" href={contact.telUrl}>
+                <Phone size={15} aria-hidden="true" /> Call {contact.phone}
+              </a>
+              <Link className="button button--outline-light" to="/contact">
+                Message clinic <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
         </div>
       </section>
     </>

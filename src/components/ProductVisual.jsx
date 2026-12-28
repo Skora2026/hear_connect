@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { mediaUrl } from "../api";
+import { sizedMedia } from "../api";
 
 const ART_BY_SLUG = {
   "behind-the-ear-digital-hearing-aid": "bte",
@@ -12,7 +12,6 @@ const ART_BY_SLUG = {
 const ART_BY_CATEGORY = {
   "Hearing Aids": "bte",
   Accessories: "drybox",
-  "Speech Therapy": "speech",
 };
 
 export function hasRealImage(product) {
@@ -29,7 +28,7 @@ export default function ProductVisual({ product, className = "", loading = "lazy
   if (hasRealImage(product)) {
     return (
       <div className={`product-art ${className}`.trim()}>
-        <img src={mediaUrl(product.image)} alt={product.name} loading={loading} />
+        <img src={sizedMedia(product.image, 800)} alt={product.name} loading={loading} width={800} height={800} />
       </div>
     );
   }
@@ -186,7 +185,7 @@ function Speech({ uid }) {
           x="284"
           y="258"
           fill="#0c1b26"
-          fontFamily="Instrument Sans, sans-serif"
+          fontFamily="Inter, sans-serif"
           fontSize="34"
           fontWeight="600"
           letterSpacing="-1"
@@ -206,7 +205,7 @@ function Speech({ uid }) {
           y="481"
           textAnchor="middle"
           fill="#0c1b26"
-          fontFamily="Instrument Sans, sans-serif"
+          fontFamily="Inter, sans-serif"
           fontSize="24"
           fontWeight="600"
         >
@@ -220,7 +219,7 @@ function Speech({ uid }) {
           y="478"
           textAnchor="middle"
           fill="#ffffff"
-          fontFamily="Instrument Sans, sans-serif"
+          fontFamily="Inter, sans-serif"
           fontSize="21"
           fontWeight="600"
         >

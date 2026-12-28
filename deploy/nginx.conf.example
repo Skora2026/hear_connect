@@ -1,0 +1,103 @@
+# ============================================================================
+# aaPanel deployment — nginx template for the PHP website (static dist) that
+# proxies the API paths to the Node project.
+#
+# Project layout:
+#   PHP website root : /www/wwwroot/your-domain.example/dist   (built storefront)
+#   Node project     : /www/wwwroot/hear-connect-api           (the server/ folder)
+#     - server/.env  : API_PORT=5050, HOST=127.0.0.1, TRUST_PROXY=1,
+#                      SITE_URL=https://your-domain.example,
+#                      CLIENT_URL=https://your-domain.example, DB_*, JWT_SECRET, SMTP_*
+#     - start command: npm start  (or node index.js) on port 5050
+#   Project .env used before `npm run build`:
+#     - VITE_API_URL=/api
+#     - VITE_MEDIA_URL=
+#     - VITE_SITE_URL=https://your-domain.example
+#
+# In aaPanel: PHP website -> Settings -> Config file (or URL rewrite) and paste
+# the server block below (keep the panel's own include lines for SSL/well-known).
+#
+# Split-domain alternative (no proxy): put the Node project on its own port and
+# set VITE_API_URL=https://api.your-domain.example/api and
+# VITE_MEDIA_URL=https://api.your-domain.example in the build .env, then rebuild.
+# ============================================================================
+
+server {
+    listen 80;
+    # aaPanel adds its own listen 443 ssl and certificate lines; keep them.
+    server_name your-domain.example;
+
+    root /www/wwwroot/your-domain.example/dist;
+    index index.html;
+
+    # Product images uploads can be up to 6 x 5 MB; proofs are <= 5 MB.
+    client_max_body_size 32m;
+    autoindex off;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/markdown application/javascript application/json application/xml image/svg+xml;
+
+    # Block hidden files such as /.env and /.git.
+    location ~ /\.(?!well-known) {
+        return 404;
+    }
+
+    # API (products, orders, admin, settings, contact).
+    location /api/ {
+        proxy_pass http://127.0.0.1:5050;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Admin-uploaded images and payment proofs live on the Node side.
+    location /uploads/ {
+        proxy_pass http://127.0.0.1:5050;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Dynamic SEO files built from SITE_URL and the live database.
+    # (robots.txt is generated into dist at build time and is served statically.)
+    location = /sitemap.xml {
+        proxy_pass http://127.0.0.1:5050;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location = /llms.txt {
+        proxy_pass http://127.0.0.1:5050;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Hashed build assets: cache for a year.
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Imported media and icons: cache for a day.
+    location ~* \.(?:webp|png|jpe?g|gif|svg|ico|woff2?|mp4|webm)$ {
+        try_files $uri =404;
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    # Single-page app routes: real files first, then index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+}

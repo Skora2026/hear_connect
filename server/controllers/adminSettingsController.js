@@ -2,9 +2,32 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import pool from "../db.js";
 import { UPLOAD_DIR } from "../middleware/upload.js";
-import { EMAIL_PATTERN, PHONE_PATTERN, cleanupFiles, httpError } from "../utils.js";
+import { EMAIL_PATTERN, cleanupFiles, httpError, isValidPhone } from "../utils.js";
+import { sendTestEmail as sendTestMail } from "../mailer.js";
+
+/** Send a test email to ADMIN_EMAIL so the clinic can confirm SMTP works. */
+export async function sendTestEmail(req, res) {
+  const result = await sendTestMail();
+  if (!result.ok) {
+    return res.status(502).json({ error: result.error });
+  }
+  res.json({ ok: true, to: result.to });
+}
 
 const TEXT_KEYS = new Set([
+  "legal_name",
+  "llpin",
+  "incorporated_on",
+  "dpiit_no",
+  "dpiit_registered_on",
+  "gst_registered_on",
+  "registered_address",
+  "gstin",
+  "udyam_no",
+  "contact_name",
+  "contact_title",
+  "rci_reg_no",
+  "upisha_reg_no",
   "phone",
   "email",
   "address",
@@ -30,8 +53,8 @@ function validateValue(key, value) {
   if (URL_KEYS.has(key) && text && !/^https?:\/\/\S+$/.test(text)) {
     throw httpError(400, `Enter a full link starting with http:// or https:// for ${key.replace("_", " ")}`);
   }
-  if ((key === "phone" || key === "whatsapp") && text && !PHONE_PATTERN.test(text)) {
-    throw httpError(400, "Phone numbers may contain digits, spaces, +, - and ( ) only");
+  if ((key === "phone" || key === "whatsapp") && text && !isValidPhone(text)) {
+    throw httpError(400, "Enter a valid phone number (at least 6 digits)");
   }
 
   return text;

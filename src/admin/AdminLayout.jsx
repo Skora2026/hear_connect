@@ -3,30 +3,41 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import api from "../api";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import BrandMark from "../components/BrandMark.jsx";
+import usePageMeta from "../usePageMeta.js";
 import "./admin.css";
 
 const links = [
   { to: "/admin", label: "Dashboard" },
   { to: "/admin/orders", label: "Orders" },
+  { to: "/admin/enquiries", label: "Enquiries" },
   { to: "/admin/products", label: "Products" },
   { to: "/admin/services", label: "Services" },
+  { to: "/admin/blogs", label: "Blog" },
   { to: "/admin/settings", label: "Settings" },
   { to: "/admin/account", label: "Account" },
 ];
 
 export default function AdminLayout() {
+  usePageMeta("Clinic admin", "Hear Connect clinic administration.", null, { noindex: true });
   const { admin, logout } = useAdminAuth();
   const navigate = useNavigate();
   const [newOrders, setNewOrders] = useState(0);
+  const [newEnquiries, setNewEnquiries] = useState(0);
 
-  // Poll so a new order shows up in the sidebar without a refresh.
+  // Poll so a new order or enquiry shows up in the sidebar without a refresh.
   useEffect(() => {
     let cancelled = false;
 
     async function loadStats() {
       try {
-        const { data } = await api.get("/admin/orders/stats");
-        if (!cancelled) setNewOrders(Number(data?.new_orders) || 0);
+        const [ordersRes, enquiriesRes] = await Promise.all([
+          api.get("/admin/orders/stats"),
+          api.get("/admin/enquiries/stats"),
+        ]);
+        if (!cancelled) {
+          setNewOrders(Number(ordersRes.data?.new_orders) || 0);
+          setNewEnquiries(Number(enquiriesRes.data?.new_enquiries) || 0);
+        }
       } catch {
         // A failed poll should not interrupt admin work.
       }
@@ -38,12 +49,14 @@ export default function AdminLayout() {
 
     loadStats();
     window.addEventListener("hc-orders-changed", refresh);
+    window.addEventListener("hc-enquiries-changed", refresh);
     const timer = setInterval(loadStats, 30000);
 
     return () => {
       cancelled = true;
       clearInterval(timer);
       window.removeEventListener("hc-orders-changed", refresh);
+      window.removeEventListener("hc-enquiries-changed", refresh);
     };
   }, []);
 
@@ -72,9 +85,13 @@ export default function AdminLayout() {
               className={({ isActive }) => (isActive ? "admin-nav__link is-active" : "admin-nav__link")}
             >
               {link.label}
-              {link.to === "/admin/orders" && newOrders > 0 && (
-                <span className="admin-nav__badge" aria-label={`${newOrders} new orders`}>
-                  {newOrders}
+              {((link.to === "/admin/orders" && newOrders > 0) ||
+                (link.to === "/admin/enquiries" && newEnquiries > 0)) && (
+                <span
+                  className="admin-nav__badge"
+                  aria-label={`${link.to === "/admin/orders" ? newOrders : newEnquiries} new ${link.label.toLowerCase()}`}
+                >
+                  {link.to === "/admin/orders" ? newOrders : newEnquiries}
                 </span>
               )}
             </NavLink>

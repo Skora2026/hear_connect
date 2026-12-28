@@ -5,7 +5,17 @@ import { UPLOAD_DIR } from "../middleware/upload.js";
 import { cleanupFiles, httpError, readId } from "../utils.js";
 
 const PRODUCT_COLUMNS =
-  "id, name, slug, description, price, mrp, stock, category, is_active, created_at";
+  "id, name, slug, description, price, mrp, stock, category, brand, style, battery, tech_levels, " +
+  "hearing_loss, features, is_active, created_at";
+
+/** Short catalogue attributes shown in the product spec table. */
+const SPEC_FIELDS = [
+  ["brand", 60],
+  ["style", 80],
+  ["battery", 160],
+  ["tech_levels", 160],
+  ["hearing_loss", 160],
+];
 
 function toSlug(value) {
   return String(value)
@@ -33,9 +43,15 @@ function readInput(body) {
   const slug = toSlug(body.slug || name);
   if (!slug) throw httpError(400, "Product slug is invalid");
 
-  const stock = Number.parseInt(body.stock ?? "0", 10);
+  const rawStock = String(body.stock ?? "0").trim();
+  const stock = /^\d+$/.test(rawStock) ? Number(rawStock) : NaN;
   if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) {
     throw httpError(400, "Stock must be a whole number of 0 or more");
+  }
+
+  const spec = {};
+  for (const [field, max] of SPEC_FIELDS) {
+    spec[field] = String(body[field] || "").trim().slice(0, max);
   }
 
   return {
@@ -46,6 +62,8 @@ function readInput(body) {
     mrp: body.mrp === "" || body.mrp == null ? null : parseMoney(body.mrp, "MRP"),
     stock,
     category: String(body.category || "General").trim().slice(0, 80) || "General",
+    ...spec,
+    features: String(body.features || "").trim().slice(0, 2000),
     isActive: body.is_active === "0" || body.is_active === "false" || body.is_active === false ? 0 : 1,
   };
 }
@@ -153,9 +171,14 @@ export async function createProduct(req, res) {
       await connection.beginTransaction();
       try {
         const [result] = await connection.query(
-          `INSERT INTO products (name, slug, description, price, mrp, stock, category, is_active)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          [input.name, input.slug, input.description, input.price, input.mrp, input.stock, input.category, input.isActive]
+          `INSERT INTO products (name, slug, description, price, mrp, stock, category,
+                                brand, style, battery, tech_levels, hearing_loss, features, is_active)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            input.name, input.slug, input.description, input.price, input.mrp, input.stock,
+            input.category, input.brand, input.style, input.battery, input.tech_levels,
+            input.hearing_loss, input.features, input.isActive,
+          ]
         );
         insertId = result.insertId;
       } catch (error) {
@@ -197,9 +220,15 @@ export async function updateProduct(req, res) {
       try {
         await connection.query(
           `UPDATE products
-              SET name = ?, slug = ?, description = ?, price = ?, mrp = ?, stock = ?, category = ?, is_active = ?
+              SET name = ?, slug = ?, description = ?, price = ?, mrp = ?, stock = ?, category = ?,
+                  brand = ?, style = ?, battery = ?, tech_levels = ?, hearing_loss = ?, features = ?,
+                  is_active = ?
             WHERE id = ?`,
-          [input.name, input.slug, input.description, input.price, input.mrp, input.stock, input.category, input.isActive, id]
+          [
+            input.name, input.slug, input.description, input.price, input.mrp, input.stock,
+            input.category, input.brand, input.style, input.battery, input.tech_levels,
+            input.hearing_loss, input.features, input.isActive, id,
+          ]
         );
       } catch (error) {
         if (error.code === "ER_DUP_ENTRY") throw httpError(409, "A product with this slug already exists");
@@ -221,6 +250,24 @@ export async function updateProduct(req, res) {
   }
 
   await unlinkUploadPaths(removedImages.map((image) => image.image_url));
+  res.json(await findProduct(id));
+}
+
+export async function setProductStatus(req, res) {
+  const id = readId(req.params.id, "product id");
+  const raw = req.body?.is_active;
+  const isActive =
+    raw === true || raw === 1 || raw === "1" || raw === "true"
+      ? 1
+      : raw === false || raw === 0 || raw === "0" || raw === "false"
+        ? 0
+        : null;
+  if (isActive === null) throw httpError(400, "Send is_active as true or false");
+
+  const [existing] = await pool.query("SELECT id FROM products WHERE id = ? LIMIT 1", [id]);
+  if (!existing.length) throw httpError(404, "Product not found");
+
+  await pool.query("UPDATE products SET is_active = ? WHERE id = ?", [isActive, id]);
   res.json(await findProduct(id));
 }
 

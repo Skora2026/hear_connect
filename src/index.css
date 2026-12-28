@@ -4,9 +4,12 @@
   --radius-xl: 24px;
   --radius-pill: 999px;
   --shadow-soft: var(--shadow-2);
-  --sans: "Instrument Sans", "DM Sans", system-ui, -apple-system, sans-serif;
+  /* Typography: Inter carries the interface, navigation, product copy and
+     buttons; Space Grotesk carries headings and the hero's display line. */
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
   --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
-  --serif: "Instrument Sans", Georgia, serif;
+  --serif: "Space Grotesk", Georgia, serif;
 }
 
 * {
@@ -14,14 +17,51 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Standard thin scrollbar for engines without ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #16659f transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(4, 17, 36, 0.08);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-origin: border-box;
+  background-clip: content-box;
+  background-image: linear-gradient(180deg, #2b8fd9 0%, #16659f 55%, #0a4067 100%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, #4aa8eb 0%, #2b8fd9 55%, #16659f 100%);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-image: linear-gradient(180deg, #2b8fd9 0%, #0a4067 100%);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: clip;
 }
 
 body {
@@ -38,7 +78,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--sans);
+  font-family: var(--display);
   color: var(--ink-900);
   font-weight: 600;
   line-height: 1.08;
@@ -114,8 +154,10 @@ img {
   transform: translateY(0);
 }
 
+/* Eyebrow labels are retired from the layout; the markup keeps the class for
+   the places that still reference it. */
 .eyebrow {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
@@ -340,10 +382,14 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 14px;
   font-weight: 600;
   color: var(--brand);
   white-space: nowrap;
+  cursor: pointer;
   transition: gap 0.18s ease, color 0.18s ease;
 }
 

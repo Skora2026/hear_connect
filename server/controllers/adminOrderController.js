@@ -1,4 +1,7 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import pool from "../db.js";
+import { PROOF_DIR, UPLOAD_DIR } from "../middleware/upload.js";
 import { httpError, readId } from "../utils.js";
 import {
   sendCustomerOrderConfirmed,
@@ -106,6 +109,26 @@ export async function getOrder(req, res) {
   }
 
   res.json({ ...order, items });
+}
+
+export async function getOrderProof(req, res) {
+  const id = readId(req.params.id, "order id");
+  const [rows] = await pool.query("SELECT payment_proof FROM orders WHERE id = ? LIMIT 1", [id]);
+  const proof = rows[0]?.payment_proof;
+  if (!proof) throw httpError(404, "Payment proof not found");
+
+  const filename = path.basename(String(proof));
+  const baseDir = String(proof).startsWith("/uploads/") ? UPLOAD_DIR : PROOF_DIR;
+  const filePath = path.join(baseDir, filename);
+
+  try {
+    await fs.access(filePath);
+  } catch {
+    throw httpError(404, "Payment proof file not found");
+  }
+
+  res.setHeader("Cache-Control", "no-store");
+  res.sendFile(filePath);
 }
 
 // Put the ordered quantities back on the shelf. Only called on the one-way transition to
@@ -222,6 +245,116 @@ export async function updateOrder(req, res) {
   const emailSent = await notifyCustomer(action, order, reason);
 
   res.json({ order, email_sent: emailSent });
+}
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function csvDateTime(value) {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toISOString().replace("T", " ").slice(0, 19);
+}
+
+/** Download the filtered order list as a CSV file (opens in Excel / Google Sheets). */
+export async function exportOrders(req, res) {
+  const paymentStatus = String(req.query.payment_status || "");
+  const orderStatus = String(req.query.order_status || "");
+  const unread = req.query.unread === "1" || req.query.unread === "true";
+  const q = String(req.query.q || "").trim().slice(0, 80);
+
+  if (paymentStatus && !PAYMENT_STATUSES.has(paymentStatus)) {
+    throw httpError(400, "Unknown payment status filter");
+  }
+  if (orderStatus && !ORDER_STATUSES.has(orderStatus)) {
+    throw httpError(400, "Unknown order status filter");
+  }
+
+  const where = [];
+  const params = [];
+  if (paymentStatus) {
+    where.push("payment_status = ?");
+    params.push(paymentStatus);
+  }
+  if (orderStatus) {
+    where.push("order_status = ?");
+    params.push(orderStatus);
+  }
+  if (unread) {
+    where.push("is_seen = 0");
+  }
+  if (q) {
+    where.push("(order_no LIKE ? OR customer_name LIKE ? OR phone LIKE ?)");
+    const like = `%${q}%`;
+    params.push(like, like, like);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+
+  const [orders] = await pool.query(
+    `SELECT ${ORDER_COLUMNS} FROM orders ${whereSql} ORDER BY created_at DESC, id DESC`,
+    params
+  );
+
+  const itemsByOrder = new Map();
+  if (orders.length) {
+    const ids = orders.map((order) => order.id);
+    const [items] = await pool.query(
+      `SELECT order_id, name, qty FROM order_items WHERE order_id IN (${ids.map(() => "?").join(", ")}) ORDER BY id`,
+      ids
+    );
+    for (const item of items) {
+      if (!itemsByOrder.has(item.order_id)) itemsByOrder.set(item.order_id, []);
+      itemsByOrder.get(item.order_id).push(item);
+    }
+  }
+
+  const header = [
+    "Order no",
+    "Placed (UTC)",
+    "Customer",
+    "Phone",
+    "Email",
+    "Address",
+    "Items",
+    "Total (INR)",
+    "Payment status",
+    "Order status",
+    "UPI reference",
+    "Rejection reason",
+  ];
+
+  const rows = orders.map((order) => {
+    const items = (itemsByOrder.get(order.id) || [])
+      .map((item) => `${item.qty} x ${item.name}`)
+      .join("; ");
+    return [
+      order.order_no,
+      csvDateTime(order.created_at),
+      order.customer_name,
+      order.phone,
+      order.email,
+      order.address,
+      items,
+      Number(order.total).toFixed(2),
+      order.payment_status,
+      order.order_status,
+      order.txn_id || "",
+      order.rejection_reason || "",
+    ]
+      .map(csvCell)
+      .join(",");
+  });
+
+  const csv = `\uFEFF${header.map(csvCell).join(",")}\r\n${rows.join("\r\n")}\r\n`;
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="orders-${new Date().toISOString().slice(0, 10)}.csv"`
+  );
+  res.send(csv);
 }
 
 async function notifyCustomer(action, order, reason) {

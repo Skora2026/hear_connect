@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../db.js";
+import { clearAdminCookie, passwordTokenTag, setAdminCookie } from "../middleware/auth.js";
 import { EMAIL_PATTERN, httpError } from "../utils.js";
 
 // Valid hash used only to keep response timing similar when the email doesn't exist.
@@ -28,11 +29,19 @@ export async function login(req, res) {
     return res.status(401).json({ error: "Incorrect email or password" });
   }
 
-  const token = jwt.sign({ sub: admin.id, email: admin.email }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-  });
+  const token = jwt.sign(
+    { sub: admin.id, email: admin.email, pv: passwordTokenTag(admin.password_hash) },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN }
+  );
 
-  res.json({ token, admin: { id: admin.id, email: admin.email } });
+  setAdminCookie(res, req, token);
+  res.json({ admin: { id: admin.id, email: admin.email } });
+}
+
+export function logout(req, res) {
+  clearAdminCookie(res, req);
+  res.json({ ok: true });
 }
 
 export async function changePassword(req, res) {
@@ -61,6 +70,14 @@ export async function changePassword(req, res) {
 
   const passwordHash = await bcrypt.hash(newPassword, 10);
   await pool.query("UPDATE admins SET password_hash = ? WHERE id = ?", [passwordHash, admin.id]);
+
+  // Rotate the active browser session cookie while older JWTs are invalidated via passwordTokenTag.
+  const freshToken = jwt.sign(
+    { sub: admin.id, email: req.admin.email, pv: passwordTokenTag(passwordHash) },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN }
+  );
+  setAdminCookie(res, req, freshToken);
 
   res.json({ ok: true });
 }

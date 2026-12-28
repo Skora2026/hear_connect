@@ -1,41 +1,21 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api, { ADMIN_KEY, TOKEN_KEY } from "../api";
+import api from "../api";
 
 const AdminAuthContext = createContext(null);
 
-function readAdmin() {
-  try {
-    return JSON.parse(localStorage.getItem(ADMIN_KEY));
-  } catch {
-    return null;
-  }
-}
-
 export function AdminAuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-  const [admin, setAdmin] = useState(readAdmin);
-  const [checking, setChecking] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [admin, setAdmin] = useState(null);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    if (!token) {
-      setChecking(false);
-      return;
-    }
-
     let cancelled = false;
     api
       .get("/admin/me")
       .then(({ data }) => {
-        if (cancelled) return;
-        setAdmin(data.admin);
-        localStorage.setItem(ADMIN_KEY, JSON.stringify(data.admin));
+        if (!cancelled) setAdmin(data.admin || null);
       })
       .catch(() => {
-        if (cancelled) return;
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(ADMIN_KEY);
-        setToken(null);
-        setAdmin(null);
+        if (!cancelled) setAdmin(null);
       })
       .finally(() => {
         if (!cancelled) setChecking(false);
@@ -44,26 +24,25 @@ export function AdminAuthProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, []);
 
   async function login(email, password) {
     const { data } = await api.post("/admin/login", { email, password });
-    localStorage.setItem(TOKEN_KEY, data.token);
-    localStorage.setItem(ADMIN_KEY, JSON.stringify(data.admin));
     setAdmin(data.admin);
-    setToken(data.token);
     return data.admin;
   }
 
-  function logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(ADMIN_KEY);
-    setToken(null);
+  async function logout() {
+    try {
+      await api.post("/admin/logout");
+    } catch {
+      // Ignore network errors on logout; clear client state either way.
+    }
     setAdmin(null);
   }
 
   return (
-    <AdminAuthContext.Provider value={{ token, admin, checking, login, logout }}>
+    <AdminAuthContext.Provider value={{ admin, checking, login, logout }}>
       {children}
     </AdminAuthContext.Provider>
   );

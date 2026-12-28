@@ -1,10 +1,17 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
 import { CATEGORY_ORDER, categoryHref } from "../catalog.js";
+import { useSite } from "../context/SiteContext.jsx";
 import usePageMeta from "../usePageMeta.js";
 
 export default function NotFound() {
-  usePageMeta("Page not found", "This page is out of earshot. Browse the Hear Connect shop or contact the clinic.");
+  const { openConsultation } = useSite();
+  usePageMeta(
+    "Page not found",
+    "This page is out of earshot. Browse the Hear Connect shop or contact the clinic.",
+    null,
+    { noindex: true }
+  );
 
   return (
     <section className="section">
@@ -28,9 +35,9 @@ export default function NotFound() {
               {category} <ArrowRight size={14} aria-hidden="true" />
             </Link>
           ))}
-          <Link to="/contact">
+          <button type="button" onClick={() => openConsultation("Hearing assessment & audiometry")}>
             Book a hearing test <ArrowRight size={14} aria-hidden="true" />
-          </Link>
+          </button>
         </div>
       </div>
     </section>

@@ -10,6 +10,12 @@ const emptyForm = {
   mrp: "",
   stock: "",
   category: "",
+  brand: "",
+  style: "",
+  battery: "",
+  tech_levels: "",
+  hearing_loss: "",
+  features: "",
   is_active: true,
 };
 
@@ -48,6 +54,12 @@ export default function AdminProductForm() {
           mrp: data.mrp == null ? "" : String(data.mrp),
           stock: String(data.stock ?? ""),
           category: data.category || "",
+          brand: data.brand || "",
+          style: data.style || "",
+          battery: data.battery || "",
+          tech_levels: data.tech_levels || "",
+          hearing_loss: data.hearing_loss || "",
+          features: data.features || "",
           is_active: Boolean(data.is_active),
         });
         setExistingImages(data.images);
@@ -93,6 +105,12 @@ export default function AdminProductForm() {
     payload.append("mrp", form.mrp);
     payload.append("stock", form.stock);
     payload.append("category", form.category);
+    payload.append("brand", form.brand);
+    payload.append("style", form.style);
+    payload.append("battery", form.battery);
+    payload.append("tech_levels", form.tech_levels);
+    payload.append("hearing_loss", form.hearing_loss);
+    payload.append("features", form.features);
     payload.append("is_active", form.is_active ? "1" : "0");
     files.forEach((file) => payload.append("images", file));
     if (removedImageIds.length) payload.append("removeImageIds", JSON.stringify(removedImageIds));
@@ -153,6 +171,7 @@ export default function AdminProductForm() {
               onChange={(event) => update("price", event.target.value)}
               required
             />
+            <small className="admin-muted">Leave at 0 to show “Price on request” on the storefront.</small>
           </label>
 
           <label className="admin-field">
@@ -186,6 +205,51 @@ export default function AdminProductForm() {
               placeholder="Hearing Aids"
             />
           </label>
+
+          <label className="admin-field">
+            <span>Brand</span>
+            <input
+              value={form.brand}
+              onChange={(event) => update("brand", event.target.value)}
+              placeholder="Brand name"
+            />
+          </label>
+
+          <label className="admin-field">
+            <span>Style</span>
+            <input
+              value={form.style}
+              onChange={(event) => update("style", event.target.value)}
+              placeholder="Receiver-in-canal (RIC), rechargeable"
+            />
+          </label>
+
+          <label className="admin-field">
+            <span>Battery</span>
+            <input
+              value={form.battery}
+              onChange={(event) => update("battery", event.target.value)}
+              placeholder="Rechargeable lithium-ion, about 24 hours"
+            />
+          </label>
+
+          <label className="admin-field">
+            <span>Technology levels</span>
+            <input
+              value={form.tech_levels}
+              onChange={(event) => update("tech_levels", event.target.value)}
+              placeholder="V9, V7, V5, V3, V1"
+            />
+          </label>
+
+          <label className="admin-field">
+            <span>Hearing loss range</span>
+            <input
+              value={form.hearing_loss}
+              onChange={(event) => update("hearing_loss", event.target.value)}
+              placeholder="Mild to profound"
+            />
+          </label>
         </div>
 
         <label className="admin-field">
@@ -194,6 +258,16 @@ export default function AdminProductForm() {
             rows="6"
             value={form.description}
             onChange={(event) => update("description", event.target.value)}
+          />
+        </label>
+
+        <label className="admin-field">
+          <span>Key features</span>
+          <textarea
+            rows="3"
+            value={form.features}
+            onChange={(event) => update("features", event.target.value)}
+            placeholder="Separate with semicolons: AutoFocus 360; HyperFocus; IP68"
           />
         </label>
 

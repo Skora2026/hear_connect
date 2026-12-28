@@ -2,9 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import pool from "../db.js";
 import { UPLOAD_DIR } from "../middleware/upload.js";
-import { cleanupFiles, httpError, readId } from "../utils.js";
+import { cleanupFiles, httpError, readId, slugify, uniqueSlug } from "../utils.js";
 
-const COLUMNS = "id, title, description, image";
+const COLUMNS =
+  "id, title, slug, category, summary, description, highlights, price_note, image, image_alt, sort_order, is_active, created_at";
+
+const CATEGORIES = new Set(["Speech Therapy", "Audiology"]);
 
 function readInput(body) {
   const title = String(body.title || "").trim();
@@ -12,9 +15,23 @@ function readInput(body) {
     throw httpError(400, "Service title must be between 2 and 190 characters");
   }
 
+  const category = CATEGORIES.has(String(body.category || "").trim())
+    ? String(body.category).trim()
+    : "Audiology";
+
+  const sortOrder = Number.parseInt(body.sort_order ?? "0", 10);
+
   return {
     title,
-    description: String(body.description || "").trim().slice(0, 5000),
+    category,
+    summary: String(body.summary || "").trim().slice(0, 500),
+    description: String(body.description || "").trim().slice(0, 8000),
+    highlights: String(body.highlights || "").trim().slice(0, 4000),
+    priceNote: String(body.price_note || "").trim().slice(0, 190),
+    imageAlt: String(body.image_alt || "").trim().slice(0, 190) || title,
+    sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,
+    isActive: body.is_active === "0" || body.is_active === "false" || body.is_active === false ? 0 : 1,
+    requestedSlug: slugify(body.slug || title),
   };
 }
 
@@ -29,7 +46,7 @@ async function removeImageFile(imageUrl) {
 }
 
 export async function listServices(req, res) {
-  const [services] = await pool.query(`SELECT ${COLUMNS} FROM services ORDER BY id`);
+  const [services] = await pool.query(`SELECT ${COLUMNS} FROM services ORDER BY category, sort_order, id`);
   res.json(services);
 }
 
@@ -43,10 +60,27 @@ export async function getService(req, res) {
 export async function createService(req, res) {
   try {
     const input = readInput(req.body);
+    if (!input.requestedSlug) throw httpError(400, "Service slug is invalid");
+
+    const slug = await uniqueSlug(pool, "services", input.requestedSlug);
 
     const [result] = await pool.query(
-      "INSERT INTO services (title, description, image) VALUES (?, ?, ?)",
-      [input.title, input.description, req.file ? `/uploads/${req.file.filename}` : null]
+      `INSERT INTO services
+        (title, slug, category, summary, description, highlights, price_note, image, image_alt, sort_order, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        input.title,
+        slug,
+        input.category,
+        input.summary,
+        input.description,
+        input.highlights,
+        input.priceNote,
+        req.file ? `/uploads/${req.file.filename}` : null,
+        input.imageAlt,
+        input.sortOrder,
+        input.isActive,
+      ]
     );
 
     res.status(201).json(await findService(result.insertId));
@@ -63,11 +97,30 @@ export async function updateService(req, res) {
     if (!existing) throw httpError(404, "Service not found");
 
     const input = readInput(req.body);
+    if (!input.requestedSlug) throw httpError(400, "Service slug is invalid");
+
+    const slug = await uniqueSlug(pool, "services", input.requestedSlug, id);
     const image = req.file ? `/uploads/${req.file.filename}` : existing.image;
 
     await pool.query(
-      "UPDATE services SET title = ?, description = ?, image = ? WHERE id = ?",
-      [input.title, input.description, image, id]
+      `UPDATE services
+          SET title = ?, slug = ?, category = ?, summary = ?, description = ?, highlights = ?,
+              price_note = ?, image = ?, image_alt = ?, sort_order = ?, is_active = ?
+        WHERE id = ?`,
+      [
+        input.title,
+        slug,
+        input.category,
+        input.summary,
+        input.description,
+        input.highlights,
+        input.priceNote,
+        image,
+        input.imageAlt,
+        input.sortOrder,
+        input.isActive,
+        id,
+      ]
     );
 
     if (req.file && existing.image) await removeImageFile(existing.image);

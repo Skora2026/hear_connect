@@ -1,60 +1,95 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  ChevronDown,
-  Menu,
-  Search,
-  ShoppingBag,
-  X,
-} from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { CalendarCheck, Menu, ShoppingBag, X } from "lucide-react";
 import { useSite } from "../context/SiteContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
-import { categoryHref } from "../catalog.js";
-import { telHref } from "../format.js";
-import BrandMark from "./BrandMark.jsx";
+import BrandLogo from "./BrandLogo.jsx";
+import LiquidGlassContourNavigation from "./ui/liquid-glass-contour-navigation.jsx";
 
-const SHOP_LINKS = [
-  { label: "Shop all", to: "/products", category: null },
-  { label: "Hearing aids", to: categoryHref("Hearing Aids"), category: "Hearing Aids" },
-  { label: "Accessories", to: categoryHref("Accessories"), category: "Accessories" },
-  { label: "Speech therapy", to: categoryHref("Speech Therapy"), category: "Speech Therapy" },
-];
-
-const CLINIC_LINKS = [
-  { label: "About the clinic", to: "/about" },
-  { label: "Our services", to: "/services" },
-  { label: "Book a hearing test", to: "/contact" },
+const NAV_ITEMS = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "about", label: "About", href: "/about" },
+  { id: "services", label: "Services", href: "/services" },
+  { id: "shop", label: "Shop", href: "/products" },
+  { id: "blogs", label: "Blog", href: "/blogs" },
+  { id: "contact", label: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
-  const { settings } = useSite();
+  const { openConsultation } = useSite();
   const { count, openCart } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const [open, setOpen] = useState(false);
-  const [clinicOpen, setClinicOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(false);
+  const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
   const panelRef = useRef(null);
 
+  const headerHeightRef = useRef(76);
+  const scrolledRef = useRef(false);
+  const overHeroRef = useRef(false);
+
   useEffect(() => {
     setOpen(false);
-    setClinicOpen(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    let raf = 0;
 
+    function measureHeader() {
+      headerHeightRef.current = headerRef.current?.offsetHeight || 76;
+    }
+
+    function updateHeaderState() {
+      raf = 0;
+      const nextScrolled = window.scrollY > 24;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      const hero = document.querySelector(".home-hero, .page-hero");
+      const nextOverHero = Boolean(
+        hero && hero.getBoundingClientRect().bottom > headerHeightRef.current
+      );
+      if (nextOverHero !== overHeroRef.current) {
+        overHeroRef.current = nextOverHero;
+        setOverHero(nextOverHero);
+      }
+    }
+
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(updateHeaderState);
+    }
+
+    function onResize() {
+      measureHeader();
+      onScroll();
+    }
+
+    measureHeader();
+    updateHeaderState();
+    raf = requestAnimationFrame(updateHeaderState);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     const panel = panelRef.current;
     const focusable = panel?.querySelectorAll(
       'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
     );
     focusable?.[0]?.focus();
-
     function onKeyDown(event) {
       if (event.key === "Escape") {
         setOpen(false);
@@ -62,7 +97,6 @@ export default function Navbar() {
         return;
       }
       if (event.key !== "Tab" || !focusable?.length) return;
-
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -73,7 +107,6 @@ export default function Navbar() {
         first.focus();
       }
     }
-
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = original;
@@ -81,100 +114,98 @@ export default function Navbar() {
     };
   }, [open]);
 
-  const activeCategory = searchParams.get("category") || null;
-  const isProducts = location.pathname.startsWith("/products");
+  const activeId = (() => {
+    const p = location.pathname;
+    if (p === "/") return "home";
+    if (p.startsWith("/products")) return "shop";
+    if (p.startsWith("/services")) return "services";
+    if (p.startsWith("/blogs")) return "blogs";
+    if (p.startsWith("/about")) return "about";
+    if (p.startsWith("/contact")) return "contact";
+    return undefined;
+  })();
 
-  function submitSearch(event) {
-    event.preventDefault();
-    const value = query.trim();
-    navigate(value ? `/products?q=${encodeURIComponent(value)}` : "/products");
+  function openBooking() {
     setOpen(false);
+    openConsultation();
   }
 
+  const headerClasses = [
+    "site-header",
+    open && "is-menu-open",
+    scrolled && "is-scrolled",
+    overHero && "is-over-hero",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const cartLabel = count > 0 ? `Cart, ${count} items` : "Cart";
+
   return (
-    <header className={open ? "site-header is-menu-open" : "site-header"}>
+    <header ref={headerRef} className={headerClasses}>
+      {/* Two floating glass pills on desktop; one merged glass pill on mobile. */}
       <div className="wrap header__inner">
-        <button
-          ref={menuButtonRef}
-          className="header__menu-button"
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X size={21} /> : <Menu size={21} />}
-        </button>
-
-        <Link className="brand" to="/" aria-label="Hear Connect home">
-          <BrandMark className="brand__logo" />
-          <span className="brand__text">
-            <strong>Hear Connect</strong>
-            <small>Speech &amp; Hearing</small>
-          </span>
-        </Link>
-
-        <nav className="header__nav" aria-label="Main">
-          {SHOP_LINKS.map((link) => {
-            const active = link.category
-              ? isProducts && activeCategory === link.category
-              : isProducts && !activeCategory && !searchParams.get("q");
-            return (
-              <Link
-                key={link.label}
-                to={link.to}
-                className={active ? "header__link is-active" : "header__link"}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-
-          <div
-            className={clinicOpen ? "header__dropdown is-open" : "header__dropdown"}
-            onMouseEnter={() => setClinicOpen(true)}
-            onMouseLeave={() => setClinicOpen(false)}
+        <div className="header__pill header__pill--nav">
+          <button
+            ref={menuButtonRef}
+            className="header__menu-button"
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
           >
-            <button
-              type="button"
-              className={location.pathname === "/about" || location.pathname === "/services" || location.pathname === "/contact" ? "header__link is-active" : "header__link"}
-              aria-expanded={clinicOpen}
-              onClick={() => setClinicOpen((value) => !value)}
-            >
-              Clinic <ChevronDown size={14} aria-hidden="true" />
-            </button>
-            <div className="header__dropdown-panel">
-              {CLINIC_LINKS.map((link) => (
-                <Link key={link.to} to={link.to}>
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </nav>
+            {open ? <X size={21} /> : <Menu size={21} />}
+          </button>
 
-        <div className="header__actions">
-          <form className="header__search" role="search" onSubmit={submitSearch}>
-            <Search size={16} strokeWidth={1.8} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search the shop"
-              aria-label="Search products"
-            />
-          </form>
-
-          {settings.phone && (
-            <a className="header__phone" href={telHref(settings.phone)} aria-label={`Call ${settings.phone}`}>
-              {settings.phone}
-            </a>
-          )}
-
-          <Link className="button button--sm header__book" to="/contact">
-            Book a test
+          <Link className="brand" to="/" aria-label="Hear Connect home">
+            <BrandLogo />
+            <span className="brand__text">
+              <strong>Hear Connect</strong>
+              <small>Speech &amp; Hearing</small>
+            </span>
           </Link>
 
-          <button className="header__cart" type="button" onClick={openCart} aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}>
+          <div className="header__nav header__nav--lgc">
+            <LiquidGlassContourNavigation
+              items={NAV_ITEMS}
+              activeId={activeId}
+              label="Primary navigation"
+              glass={{ blur: 14, opacity: 0.55, edge: 0.9, distortion: 12 }}
+              accent="var(--brand)"
+              onNavigate={(item, event) => {
+                event.preventDefault();
+                navigate(item.href);
+              }}
+            />
+          </div>
+
+          <button
+            className="header__cart header__cart--mobile"
+            type="button"
+            onClick={openCart}
+            aria-label={cartLabel}
+          >
+            <ShoppingBag size={19} strokeWidth={1.7} />
+            {count > 0 && <span className="header__cart-count">{count}</span>}
+          </button>
+        </div>
+
+        <div className="header__actions">
+          <button
+            className="header__pill header__pill--book"
+            type="button"
+            onClick={openBooking}
+          >
+            <CalendarCheck size={17} strokeWidth={1.8} aria-hidden="true" />
+            <span>Book a consultation</span>
+          </button>
+
+          <button
+            className="header__pill header__pill--cart header__cart"
+            type="button"
+            onClick={openCart}
+            aria-label={cartLabel}
+          >
             <ShoppingBag size={19} strokeWidth={1.7} />
             {count > 0 && <span className="header__cart-count">{count}</span>}
           </button>
@@ -183,44 +214,27 @@ export default function Navbar() {
 
       <div className={open ? "mobile-nav is-open" : "mobile-nav"} ref={panelRef}>
         <div className="wrap mobile-nav__inner">
-          <form className="mobile-nav__search" role="search" onSubmit={submitSearch}>
-            <Search size={17} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search hearing aids, accessories…"
-              aria-label="Search products"
-            />
-          </form>
+          <button
+            className="header__pill header__pill--book mobile-nav__book"
+            type="button"
+            onClick={openBooking}
+          >
+            <CalendarCheck size={17} strokeWidth={1.8} aria-hidden="true" />
+            <span>Book a consultation</span>
+          </button>
 
           <div className="mobile-nav__group">
-            <span className="mobile-nav__label">Shop</span>
-            {SHOP_LINKS.map((link) => (
-              <Link key={link.label} to={link.to}>
-                {link.label}
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.id}
+                to={item.href}
+                aria-current={activeId === item.id ? "page" : undefined}
+              >
+                {item.label}
               </Link>
             ))}
           </div>
 
-          <div className="mobile-nav__group">
-            <span className="mobile-nav__label">Clinic</span>
-            {CLINIC_LINKS.map((link) => (
-              <Link key={link.to} to={link.to}>
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          {settings.phone && (
-            <a className="mobile-nav__phone" href={telHref(settings.phone)}>
-              Call {settings.phone}
-            </a>
-          )}
-
-          <Link className="button button--block" to="/contact">
-            Book a hearing test
-          </Link>
         </div>
       </div>
     </header>
